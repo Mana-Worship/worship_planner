@@ -731,25 +731,24 @@
 
         function getAllUniqueMembers() {
             const membersSet = new Set();
-            window.currentWorshipData.plans.forEach(plan => {
-                plan.vocals.forEach(v => {
-                    if (v.singer) v.singer.split(/ y | & |,/i).forEach(n => n.trim() && membersSet.add(n.trim()));
+            const plans = Array.isArray(window.currentWorshipData?.plans) ? window.currentWorshipData.plans : [];
+            plans.forEach(plan => {
+                (plan.vocals || []).forEach(v => {
+                    if (v?.singer) v.singer.split(/ y | & |,/i).forEach(n => n.trim() && membersSet.add(n.trim()));
                 });
-                plan.coros.forEach(c => {
-                    if (c) c.split(/ y | & |,/i).forEach(n => n.trim() && membersSet.add(n.trim()));
+                (plan.coros || []).forEach(c => {
+                    if (c) String(c).split(/ y | & |,/i).forEach(n => n.trim() && membersSet.add(n.trim()));
                 });
-                if (Array.isArray(plan.band)) {
-                    plan.band.forEach(b => {
-                        if (b.musician) {
-                            b.musician.split(/ y | & |,|EG1|EG2|\(Sáb\)|\(Dom\)/i).forEach(n => {
-                                let clean = n.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ]/g, "").trim();
-                                if (clean.length >= 2) membersSet.add(clean);
-                            });
-                        }
-                    });
-                }
-                if (plan.talkback) membersSet.add(plan.talkback.trim());
-                if (plan.multitracks) membersSet.add(plan.multitracks.trim());
+                (plan.band || []).forEach(b => {
+                    if (b?.musician) {
+                        b.musician.split(/ y | & |,|EG1|EG2|\(Sáb\)|\(Dom\)/i).forEach(n => {
+                            let clean = n.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ]/g, "").trim();
+                            if (clean.length >= 2) membersSet.add(clean);
+                        });
+                    }
+                });
+                if (plan.talkback) membersSet.add(String(plan.talkback).trim());
+                if (plan.multitracks) membersSet.add(String(plan.multitracks).trim());
             });
             return Array.from(membersSet).sort();
         }
@@ -826,10 +825,10 @@
         }
 
         window.renderMainView = function() {
-            const data = window.currentWorshipData;
-            document.getElementById('monthSubHeader').textContent = `Planificador de Servicios • ${data.monthTitle}`;
-            document.getElementById('cdmDisplayTitle').textContent = data.cdmTitle;
-            document.getElementById('cdmDisplayArtist').textContent = data.cdmArtist;
+            const data = window.currentWorshipData || initialData;
+            document.getElementById('monthSubHeader').textContent = `Planificador de Servicios • ${data.monthTitle || initialData.monthTitle}`;
+            document.getElementById('cdmDisplayTitle').textContent = data.cdmTitle || initialData.cdmTitle;
+            document.getElementById('cdmDisplayArtist').textContent = data.cdmArtist || initialData.cdmArtist;
 
             // Actualizar enlaces de Multitracks y Letras
             const mtUrl = data.multitracksUrl || "https://mega.nz/";
@@ -867,38 +866,41 @@
             if (!container) return;
             container.innerHTML = '';
 
+            const plansList = Array.isArray(data.plans) ? data.plans : [];
             let matchedCardsCount = 0;
             let totalRolesForFilter = 0;
             let memberAssignments = [];
 
-            data.plans.forEach((plan) => {
+            plansList.forEach((plan) => {
+                const vocals = Array.isArray(plan.vocals) ? plan.vocals : [];
+                const coros = Array.isArray(plan.coros) ? plan.coros : [];
+                const band = Array.isArray(plan.band) ? plan.band : [];
+
                 const isFiltering = currentFilterMember !== "";
                 let hasMemberInPlan = false;
                 let planRolesDesc = [];
 
                 if (isFiltering) {
-                    plan.vocals.forEach(v => {
-                        if (isMemberInText(v.singer, currentFilterMember)) {
+                    vocals.forEach(v => {
+                        if (isMemberInText(v?.singer, currentFilterMember)) {
                             hasMemberInPlan = true;
                             planRolesDesc.push("Vocal");
                         }
                     });
 
-                    plan.coros.forEach(c => {
+                    coros.forEach(c => {
                         if (isMemberInText(c, currentFilterMember)) {
                             hasMemberInPlan = true;
                             planRolesDesc.push("Coros");
                         }
                     });
 
-                    if (Array.isArray(plan.band)) {
-                        plan.band.forEach(b => {
-                            if (isMemberInText(b.musician, currentFilterMember)) {
-                                hasMemberInPlan = true;
-                                planRolesDesc.push(b.instrument);
-                            }
-                        });
-                    }
+                    band.forEach(b => {
+                        if (isMemberInText(b?.musician, currentFilterMember)) {
+                            hasMemberInPlan = true;
+                            planRolesDesc.push(b.instrument);
+                        }
+                    });
 
                     if (isMemberInText(plan.talkback, currentFilterMember)) {
                         hasMemberInPlan = true;
@@ -924,23 +926,23 @@
                     isFiltering ? (hasMemberInPlan ? 'highlight-card' : 'dim-card') : 'hover:border-coralGlow/40'
                 }`;
 
-                let vocalsHtml = plan.vocals.map(v => {
-                    const isMatched = isFiltering && isMemberInText(v.singer, currentFilterMember);
+                let vocalsHtml = vocals.map(v => {
+                    const isMatched = isFiltering && isMemberInText(v?.singer, currentFilterMember);
                     if (isMatched) totalRolesForFilter++;
 
                     return `
                         <tr class="border-b border-white/5 last:border-none">
                             <td class="py-3 pr-3 font-bold text-white text-sm sm:text-base ${isMatched ? 'highlight-person rounded-xl px-3 py-1.5 text-white' : ''}">
-                                ${v.singer}
+                                ${v?.singer || ''}
                             </td>
                             <td class="py-3 pl-2 text-gray-300 text-xs sm:text-sm font-medium">
-                                ${v.song}
+                                ${v?.song || ''}
                             </td>
                         </tr>
                     `;
                 }).join('');
 
-                const corosListHtml = plan.coros.map(c => {
+                const corosListHtml = coros.map(c => {
                     const isMatched = isFiltering && isMemberInText(c, currentFilterMember);
                     if (isMatched) totalRolesForFilter++;
                     return `<span class="inline-block px-3.5 py-1.5 rounded-2xl glow-coral-pill text-xs sm:text-sm ${
@@ -948,24 +950,21 @@
                     }">${c}</span>`;
                 }).join(' ');
 
-                let bandRowsHtml = '';
-                if (Array.isArray(plan.band)) {
-                    bandRowsHtml = plan.band.map(b => {
-                        if (!b.musician) return '';
-                        const isMatched = isFiltering && isMemberInText(b.musician, currentFilterMember);
-                        if (isMatched) totalRolesForFilter++;
-                        return `
-                            <div class="flex items-center justify-between text-xs sm:text-sm py-2 px-3 border-b border-white/5 last:border-none">
-                                <span class="text-gray-400 font-medium flex items-center gap-2.5">
-                                    <span class="w-6 text-center text-base">${b.icon || '🎵'}</span> ${b.instrument}:
-                                </span>
-                                <span class="font-semibold ${isMatched ? 'highlight-person px-2.5 py-0.5 rounded-xl text-white font-bold' : 'text-gray-100'}">
-                                    ${b.musician}
-                                </span>
-                            </div>
-                        `;
-                    }).join('');
-                }
+                let bandRowsHtml = band.map(b => {
+                    if (!b?.musician) return '';
+                    const isMatched = isFiltering && isMemberInText(b.musician, currentFilterMember);
+                    if (isMatched) totalRolesForFilter++;
+                    return `
+                        <div class="flex items-center justify-between text-xs sm:text-sm py-2 px-3 border-b border-white/5 last:border-none">
+                            <span class="text-gray-400 font-medium flex items-center gap-2.5">
+                                <span class="w-6 text-center text-base">${b.icon || '🎵'}</span> ${b.instrument}:
+                            </span>
+                            <span class="font-semibold ${isMatched ? 'highlight-person px-2.5 py-0.5 rounded-xl text-white font-bold' : 'text-gray-100'}">
+                                ${b.musician}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
 
                 const isTbMatch = isFiltering && isMemberInText(plan.talkback, currentFilterMember);
                 const isMtMatch = isFiltering && isMemberInText(plan.multitracks, currentFilterMember);
@@ -982,7 +981,7 @@
                                 </div>
                                 <div class="inline-block ${pillColorClass} rounded-full px-5 py-1.5">
                                     <h3 class="text-lg sm:text-xl font-black text-white tracking-tight">
-                                        ${plan.title}
+                                        ${plan.title || ''}
                                     </h3>
                                 </div>
                             </div>
@@ -1000,7 +999,7 @@
                             </table>
                         </div>
 
-                        ${plan.coros.length > 0 ? `
+                        ${coros.length > 0 ? `
                             <div class="mb-6 bg-[#0e1118]/60 p-4 rounded-3xl border border-white/5 shadow-inner">
                                 <span class="text-xs font-bold text-coralLight tracking-wider uppercase block mb-3 px-3">COROS</span>
                                 <div class="flex flex-wrap gap-2 px-3 pb-1">
@@ -1047,7 +1046,7 @@
                 container.appendChild(card);
             });
 
-            document.getElementById('totalServicesCount').textContent = `${data.plans.length} Servicios`;
+            document.getElementById('totalServicesCount').textContent = `${plansList.length} Servicios`;
 
             const filterBanner = document.getElementById('filterBanner');
             if (currentFilterMember !== "") {
@@ -1062,7 +1061,7 @@
                 }
                 
                 document.getElementById('filterDetailedSchedule').innerHTML = scheduleText;
-                document.getElementById('filterStats').textContent = `Participa en ${matchedCardsCount} de ${data.plans.length} servicios con ${totalRolesForFilter} asignación(es) total(es).`;
+                document.getElementById('filterStats').textContent = `Participa en ${matchedCardsCount} de ${plansList.length} servicios con ${totalRolesForFilter} asignación(es) total(es).`;
             } else {
                 filterBanner.classList.add('hidden');
             }
@@ -1091,10 +1090,10 @@
         }
 
         window.openAdminModal = function() {
-            tempEditingPlans = JSON.parse(JSON.stringify(window.currentWorshipData.plans));
-            document.getElementById('monthInput').value = window.currentWorshipData.monthTitle;
-            document.getElementById('cdmTitleInput').value = window.currentWorshipData.cdmTitle;
-            document.getElementById('cdmArtistInput').value = window.currentWorshipData.cdmArtist;
+            tempEditingPlans = JSON.parse(JSON.stringify(window.currentWorshipData?.plans || []));
+            document.getElementById('monthInput').value = window.currentWorshipData.monthTitle || initialData.monthTitle;
+            document.getElementById('cdmTitleInput').value = window.currentWorshipData.cdmTitle || initialData.cdmTitle;
+            document.getElementById('cdmArtistInput').value = window.currentWorshipData.cdmArtist || initialData.cdmArtist;
             document.getElementById('cdmYoutubeInput').value = window.currentWorshipData.cdmYoutubeUrl || "https://www.youtube.com/watch?v=FWbT3w7agHc";
             document.getElementById('multitracksUrlInput').value = window.currentWorshipData.multitracksUrl || "https://mega.nz/";
             document.getElementById('letrasUrlInput').value = window.currentWorshipData.letrasUrl || "https://drive.google.com/";
@@ -1139,27 +1138,31 @@
             container.innerHTML = '';
 
             tempEditingPlans.forEach((plan, wIdx) => {
+                const vocals = Array.isArray(plan.vocals) ? plan.vocals : [];
+                const coros = Array.isArray(plan.coros) ? plan.coros : [];
+                const band = Array.isArray(plan.band) ? plan.band : [];
+
                 const weekCard = document.createElement('div');
                 weekCard.className = "bg-[#0e1118] border border-white/10 rounded-3xl p-6 space-y-4 relative shadow-xl";
 
-                const vocalsRows = plan.vocals.map((v, vIdx) => `
+                const vocalsRows = vocals.map((v, vIdx) => `
                     <div class="flex items-center gap-3 mb-3">
-                        <input type="text" placeholder="Nombre del Vocalista" value="${v.singer}" onchange="updateVocalSinger(${wIdx}, ${vIdx}, this.value)" class="w-1/2 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
-                        <input type="text" placeholder="Nombre de la Canción" value="${v.song}" onchange="updateVocalSong(${wIdx}, ${vIdx}, this.value)" class="w-1/2 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
+                        <input type="text" placeholder="Nombre del Vocalista" value="${v?.singer || ''}" onchange="updateVocalSinger(${wIdx}, ${vIdx}, this.value)" class="w-1/2 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
+                        <input type="text" placeholder="Nombre de la Canción" value="${v?.song || ''}" onchange="updateVocalSong(${wIdx}, ${vIdx}, this.value)" class="w-1/2 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
                         <button onclick="removeVocalRow(${wIdx}, ${vIdx})" class="text-gray-500 hover:text-rose-400 p-2"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 `).join('');
 
-                const corosTags = plan.coros.map((c, cIdx) => `
+                const corosTags = coros.map((c, cIdx) => `
                     <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl glow-coral-pill text-xs sm:text-sm text-white font-medium">
                         ${c}
                         <button onclick="removeCoroTag(${wIdx}, ${cIdx})" class="text-rose-200 hover:text-white"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </span>
                 `).join(' ');
 
-                const bandRows = plan.band.map((b, bIdx) => {
+                const bandRows = band.map((b, bIdx) => {
                     const optionsHtml = INSTRUMENT_OPTIONS.map(opt => `
-                        <option value="${opt.name}" ${opt.name === b.instrument ? 'selected' : ''}>${opt.icon} ${opt.name}</option>
+                        <option value="${opt.name}" ${opt.name === b?.instrument ? 'selected' : ''}>${opt.icon} ${opt.name}</option>
                     `).join('');
 
                     return `
@@ -1167,7 +1170,7 @@
                             <select onchange="updateBandInstrument(${wIdx}, ${bIdx}, this.value)" class="w-1/2 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none cursor-pointer">
                                 ${optionsHtml}
                             </select>
-                            <input type="text" placeholder="Nombre del Músico" value="${b.musician}" onchange="updateBandMusician(${wIdx}, ${bIdx}, this.value)" class="w-1/2 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
+                            <input type="text" placeholder="Nombre del Músico" value="${b?.musician || ''}" onchange="updateBandMusician(${wIdx}, ${bIdx}, this.value)" class="w-1/2 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
                             <button onclick="removeBandRow(${wIdx}, ${bIdx})" class="text-gray-500 hover:text-rose-400 p-2"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     `;
@@ -1176,8 +1179,8 @@
                 weekCard.innerHTML = `
                     <div class="flex items-center justify-between pb-4 border-b border-white/10">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mr-4">
-                            <input type="text" value="${plan.title}" onchange="tempEditingPlans[${wIdx}].title = this.value" placeholder="Fecha (Ej: JUEVES 5)" class="bg-[#151922] border border-white/10 text-sm font-bold text-white rounded-2xl p-3 focus:outline-none">
-                            <input type="text" value="${plan.subtitle}" onchange="tempEditingPlans[${wIdx}].subtitle = this.value" placeholder="Tipo de Servicio" class="bg-[#151922] border border-white/10 text-xs text-coralLight rounded-2xl p-3 focus:outline-none font-medium">
+                            <input type="text" value="${plan.title || ''}" onchange="tempEditingPlans[${wIdx}].title = this.value" placeholder="Fecha (Ej: JUEVES 5)" class="bg-[#151922] border border-white/10 text-sm font-bold text-white rounded-2xl p-3 focus:outline-none">
+                            <input type="text" value="${plan.subtitle || ''}" onchange="tempEditingPlans[${wIdx}].subtitle = this.value" placeholder="Tipo de Servicio" class="bg-[#151922] border border-white/10 text-xs text-coralLight rounded-2xl p-3 focus:outline-none font-medium">
                         </div>
                         <button onclick="removeWeekForm(${wIdx})" class="text-rose-400 hover:text-rose-300 p-2.5 text-base transition" title="Eliminar semana completa">
                             <i class="fa-solid fa-trash-can"></i>
@@ -1214,15 +1217,15 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/10">
                         <div>
                             <label class="block text-xs font-medium text-gray-400 mb-1.5">Talk Back</label>
-                            <input type="text" value="${plan.talkback}" onchange="tempEditingPlans[${wIdx}].talkback = this.value" placeholder="Nombre" class="w-full bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-2.5 text-white">
+                            <input type="text" value="${plan.talkback || ''}" onchange="tempEditingPlans[${wIdx}].talkback = this.value" placeholder="Nombre" class="w-full bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-2.5 text-white">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-400 mb-1.5">Multitracks</label>
-                            <input type="text" value="${plan.multitracks}" onchange="tempEditingPlans[${wIdx}].multitracks = this.value" placeholder="Nombre" class="w-full bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-2.5 text-white">
+                            <input type="text" value="${plan.multitracks || ''}" onchange="tempEditingPlans[${wIdx}].multitracks = this.value" placeholder="Nombre" class="w-full bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-2.5 text-white">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-amber-400 mb-1.5">Canción Ofrendas</label>
-                            <input type="text" value="${plan.ofrendas}" onchange="tempEditingPlans[${wIdx}].ofrendas = this.value" placeholder="Título" class="w-full bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-2.5 text-white">
+                            <input type="text" value="${plan.ofrendas || ''}" onchange="tempEditingPlans[${wIdx}].ofrendas = this.value" placeholder="Título" class="w-full bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-2.5 text-white">
                         </div>
                     </div>
                 `;
@@ -1232,21 +1235,28 @@
         }
 
         window.addVocalRow = function(wIdx) {
+            if (!Array.isArray(tempEditingPlans[wIdx].vocals)) tempEditingPlans[wIdx].vocals = [];
             tempEditingPlans[wIdx].vocals.push({ singer: "", song: "" });
             renderWeeksBuilder();
         }
 
         window.removeVocalRow = function(wIdx, vIdx) {
-            tempEditingPlans[wIdx].vocals.splice(vIdx, 1);
-            renderWeeksBuilder();
+            if (Array.isArray(tempEditingPlans[wIdx].vocals)) {
+                tempEditingPlans[wIdx].vocals.splice(vIdx, 1);
+                renderWeeksBuilder();
+            }
         }
 
         window.updateVocalSinger = function(wIdx, vIdx, val) {
-            tempEditingPlans[wIdx].vocals[vIdx].singer = val;
+            if (Array.isArray(tempEditingPlans[wIdx].vocals) && tempEditingPlans[wIdx].vocals[vIdx]) {
+                tempEditingPlans[wIdx].vocals[vIdx].singer = val;
+            }
         }
 
         window.updateVocalSong = function(wIdx, vIdx, val) {
-            tempEditingPlans[wIdx].vocals[vIdx].song = val;
+            if (Array.isArray(tempEditingPlans[wIdx].vocals) && tempEditingPlans[wIdx].vocals[vIdx]) {
+                tempEditingPlans[wIdx].vocals[vIdx].song = val;
+            }
         }
 
         window.handleCoroKeyDown = function(e, wIdx) {
@@ -1259,6 +1269,7 @@
         window.addCoroFromInput = function(wIdx) {
             const input = document.getElementById(`coroInput-${wIdx}`);
             if (input && input.value.trim()) {
+                if (!Array.isArray(tempEditingPlans[wIdx].coros)) tempEditingPlans[wIdx].coros = [];
                 tempEditingPlans[wIdx].coros.push(input.value.trim());
                 input.value = '';
                 renderWeeksBuilder();
@@ -1266,28 +1277,37 @@
         }
 
         window.removeCoroTag = function(wIdx, cIdx) {
-            tempEditingPlans[wIdx].coros.splice(cIdx, 1);
-            renderWeeksBuilder();
+            if (Array.isArray(tempEditingPlans[wIdx].coros)) {
+                tempEditingPlans[wIdx].coros.splice(cIdx, 1);
+                renderWeeksBuilder();
+            }
         }
 
         window.addBandRow = function(wIdx) {
+            if (!Array.isArray(tempEditingPlans[wIdx].band)) tempEditingPlans[wIdx].band = [];
             tempEditingPlans[wIdx].band.push({ instrument: "Electric Guitar", icon: "🎸", musician: "" });
             renderWeeksBuilder();
         }
 
         window.removeBandRow = function(wIdx, bIdx) {
-            tempEditingPlans[wIdx].band.splice(bIdx, 1);
-            renderWeeksBuilder();
+            if (Array.isArray(tempEditingPlans[wIdx].band)) {
+                tempEditingPlans[wIdx].band.splice(bIdx, 1);
+                renderWeeksBuilder();
+            }
         }
 
         window.updateBandInstrument = function(wIdx, bIdx, val) {
-            const match = INSTRUMENT_OPTIONS.find(o => o.name === val);
-            tempEditingPlans[wIdx].band[bIdx].instrument = val;
-            tempEditingPlans[wIdx].band[bIdx].icon = match ? match.icon : "🎵";
+            if (Array.isArray(tempEditingPlans[wIdx].band) && tempEditingPlans[wIdx].band[bIdx]) {
+                const match = INSTRUMENT_OPTIONS.find(o => o.name === val);
+                tempEditingPlans[wIdx].band[bIdx].instrument = val;
+                tempEditingPlans[wIdx].band[bIdx].icon = match ? match.icon : "🎵";
+            }
         }
 
         window.updateBandMusician = function(wIdx, bIdx, val) {
-            tempEditingPlans[wIdx].band[bIdx].musician = val;
+            if (Array.isArray(tempEditingPlans[wIdx].band) && tempEditingPlans[wIdx].band[bIdx]) {
+                tempEditingPlans[wIdx].band[bIdx].musician = val;
+            }
         }
 
         window.saveAllAdminPlans = function() {
@@ -1323,6 +1343,9 @@
             dlAnchorElem.setAttribute("download", `MANA_Worship_Plan_${Date.now()}.json`);
             dlAnchorElem.click();
         }
+
+        window.populateMemberDropdown();
+        window.renderMainView();
     </script>
 </body>
 </html>
