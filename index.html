@@ -231,7 +231,7 @@
 
                 <!-- Controls & Filters -->
                 <div class="flex flex-wrap items-center gap-3">
-                    <!-- Member Selector Filter (Custom Dropdown unificado mobile y desktop) -->
+                    <!-- Member Selector Filter -->
                     <div class="relative flex-1 sm:flex-initial min-w-[220px]">
                         <button type="button" onclick="toggleCustomDropdown()" id="customDropdownBtn" class="w-full flex items-center justify-between pl-3.5 pr-4 py-2.5 bg-[#151922] border border-white/10 text-sm rounded-2xl text-gray-200 hover:bg-[#1c222e] transition shadow-inner cursor-pointer">
                             <span class="flex items-center gap-2.5 truncate">
@@ -273,9 +273,9 @@
             <div class="glass-modal p-8" style="max-width: 380px; text-align: center;">
                 <h3 class="text-xl font-bold mb-2 text-white">Admin Access</h3>
                 <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 1.25rem;">
-                Enter your pass:
+                    Enter your pass:
                 </p>
-                <input type="password" id="adminPasswordInput" placeholder="Password" class="w-full px-4 py-3 rounded-2xl border border-white/10 bg-[#0e1118] text-white text-sm focus:outline-none focus:ring-2 focus:ring-coralGlow mb-5">
+                <input type="password" id="adminPasswordInput" placeholder="Password" onkeydown="if(event.key==='Enter') submitAuth()" class="w-full px-4 py-3 rounded-2xl border border-white/10 bg-[#0e1118] text-white text-sm focus:outline-none focus:ring-2 focus:ring-coralGlow mb-5">
                 <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
                     <button onclick="closeAuthModal()" class="px-4 py-2.5 rounded-2xl border border-white/10 text-gray-300 hover:bg-white/5 text-sm transition">Cancel</button>
                     <button onclick="submitAuth()" class="btn-coral text-sm">Enter</button>
@@ -295,11 +295,11 @@
             </div>
             <button onclick="clearFilter()" class="text-xs text-rose-200 hover:text-white underline font-semibold transition whitespace-nowrap self-start sm:self-center">Ver todos los servicios</button>
         </div>
-                
+
         <!-- Banner Summary / Canción del Mes (CDM) con Reproductor Embebido Dinámico -->
         <div class="mb-6 p-6 sm:p-8 rounded-3xl glass-card relative overflow-hidden border border-white/10">
             <div class="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-coralGlow/15 rounded-full blur-3xl pointer-events-none"></div>
-            
+
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
                 <!-- Columna Izquierda: Reproductor In-Page con YouTube API -->
                 <div class="lg:col-span-6 w-full">
@@ -349,8 +349,8 @@
             </div>
         </div>
 
-        <!-- HELPER LNKS -->
-       <div class="mb-10 p-5 sm:px-8 rounded-3xl glass-card border border-white/10 flex flex-col gap-3 text-sm sm:text-base">
+        <!-- HELPER LINKS + PALETA DE COLORES -->
+        <div class="mb-10 p-5 sm:px-8 rounded-3xl glass-card border border-white/10 flex flex-col gap-3 text-sm sm:text-base">
             <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-gray-200">Link de Multitracks Ensayo:</span>
                 <a id="multitracksLinkDisplay" href="#" target="_blank" rel="noopener noreferrer" class="text-coralLight hover:text-white underline break-all transition">
@@ -363,14 +363,143 @@
                     https://drive.google.com/drive/folders/1QyQOEzWmVDxZlGJpVvHvF6n-b1CYjxYx
                 </a>
             </div>
+            <div class="flex items-center gap-3 flex-wrap pt-1 border-t border-white/5">
+                <span class="font-bold text-gray-200">Guía Visual Mensual:</span>
+                <button type="button" onclick="openPaletteModal()" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl glow-coral-pill text-rose-100 hover:text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-palette text-coralLight"></i>
+                    <span>Paleta de Colores del Mes</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[11px] opacity-80"></i>
+                </button>
+            </div>
         </div>
 
         <!-- CARDS GRID -->
         <div id="plansGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-8">
             <!-- Dynamic Cards render here -->
         </div>
-
     </main>
+
+    <!-- VENTANA FLOTANTE: PALETA DE COLORES DEL MES -->
+    <div id="paletteModal" class="fixed inset-0 bg-black/85 backdrop-blur-xl z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto" onclick="if(event.target===this) closePaletteModal()">
+        <div class="glass-modal w-full max-w-4xl max-h-[90vh] flex flex-col my-auto border border-coralGlow/35 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between bg-[#121620]/90">
+                <h3 class="text-lg sm:text-2xl font-extrabold text-white tracking-wide uppercase">
+                    PALETA DEL MES: <span id="paletteModalMonth" class="text-coralLight">DICIEMBRE 2026</span>
+                </h3>
+                <button type="button" onclick="closePaletteModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center transition cursor-pointer" title="Cerrar">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Scrollable Body -->
+            <div class="p-6 sm:p-8 overflow-y-auto space-y-7">
+                <!-- Sección Superior: Indicaciones + Referencias Chicas / Chicos -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-[#0e1118]/75 p-5 rounded-3xl border border-white/10">
+                    <div class="md:col-span-5 space-y-3">
+                        <p class="text-xs font-extrabold uppercase tracking-widest text-gray-400">
+                            SI NO TIENES EL COLOR DE LA PALETA
+                        </p>
+                        <p id="paletteDressNote" class="text-sm sm:text-base text-gray-200 leading-relaxed font-medium">
+                            Si tienes una prenda de color similar, puedes usarla. Recuerda mantener un estilo adecuado para el servicio.
+                        </p>
+                    </div>
+                    <div class="md:col-span-7 grid grid-cols-2 gap-4">
+                        <div class="bg-[#151922] rounded-2xl p-2.5 border border-white/10 flex flex-col items-center">
+                            <div class="w-full h-44 sm:h-52 rounded-xl overflow-hidden bg-[#1d2330] flex items-center justify-center relative">
+                                <img src="chicas_ejemplo.jpg" alt="Ejemplo vestimenta chicas" class="w-full h-full object-cover object-top" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="hidden flex-col items-center justify-center text-gray-400 text-xs p-3 text-center">
+                                    <i class="fa-solid fa-user-tie text-2xl mb-1.5 text-coralLight"></i>
+                                    <span>chicas_ejemplo.jpg</span>
+                                </div>
+                            </div>
+                            <span class="mt-2.5 px-4 py-1 rounded-full bg-white/10 text-white text-xs font-semibold tracking-wide">Chicas</span>
+                        </div>
+                        <div class="bg-[#151922] rounded-2xl p-2.5 border border-white/10 flex flex-col items-center">
+                            <div class="w-full h-44 sm:h-52 rounded-xl overflow-hidden bg-[#1d2330] flex items-center justify-center relative">
+                                <img src="chicos_ejemplo.jpg" alt="Ejemplo vestimenta chicos" class="w-full h-full object-cover object-top" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="hidden flex-col items-center justify-center text-gray-400 text-xs p-3 text-center">
+                                    <i class="fa-solid fa-shirt text-2xl mb-1.5 text-cyan-400"></i>
+                                    <span>chicos_ejemplo.jpg</span>
+                                </div>
+                            </div>
+                            <span class="mt-2.5 px-4 py-1 rounded-full bg-white/10 text-white text-xs font-semibold tracking-wide">Chicos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Listado de Fechas y Círculos de Color -->
+                <div id="paletteDatesList" class="space-y-4">
+                    <!-- Filas generadas dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 border-t border-white/10 bg-[#0e1118]/90 flex items-center justify-end gap-3">
+                <button type="button" onclick="closePaletteModal()" class="px-5 py-2.5 rounded-2xl bg-[#1c222e] hover:bg-[#252d3d] text-gray-200 text-sm font-semibold border border-white/10 transition cursor-pointer">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SELECTOR DE COLOR TIPO PANTONE / MUESTRAS + EYEDROPPER -->
+    <div id="swatchPickerModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[70] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeSwatchPicker()">
+        <div class="glass-modal w-full max-w-xl p-6 border border-coralGlow/40 space-y-5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+                <div>
+                    <h4 class="text-base sm:text-lg font-bold text-white">Seleccionar Color de Paleta</h4>
+                    <p class="text-xs text-gray-400">Elige una muestra de la grilla o usa cuentagotas / código HEX</p>
+                </div>
+                <button type="button" onclick="closeSwatchPicker()" class="text-gray-400 hover:text-white text-xl px-2 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Barra de HEX, Selector Nativo y Cuentagotas (EyeDropper) -->
+            <div class="bg-[#0e1118] p-4 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="swatchPreviewCircle" class="w-11 h-11 rounded-full border-2 border-white/30 shadow-lg flex-shrink-0" style="background-color: #6ea8d6;"></div>
+                    <div>
+                        <label class="block text-[11px] text-gray-400 uppercase font-bold">Código HEX</label>
+                        <input type="text" id="swatchHexInput" maxlength="7" oninput="onSwatchHexType(this.value)" class="w-28 bg-[#151922] border border-white/15 rounded-xl px-2.5 py-1.5 text-sm font-mono text-white uppercase focus:border-coralGlow focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <label class="px-3 py-2 rounded-xl bg-[#151922] hover:bg-[#1c222e] border border-white/15 text-xs font-semibold text-gray-200 cursor-pointer flex items-center gap-1.5 transition" title="Selector de color">
+                        <i class="fa-solid fa-sliders text-coralLight"></i>
+                        <span>Tono</span>
+                        <input type="color" id="swatchNativeColor" oninput="onSwatchNativeChange(this.value)" class="sr-only">
+                    </label>
+                    <button type="button" id="eyeDropperBtn" onclick="triggerEyeDropper()" class="px-3.5 py-2 rounded-xl bg-[#151922] hover:bg-[#1c222e] border border-white/15 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 transition cursor-pointer" title="Cuentagotas">
+                        <i class="fa-solid fa-eye-dropper"></i>
+                        <span>Cuentagotas</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grilla Predeterminada de Colores Tipo Pantone / Muestras -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Catálogo de Colores</span>
+                    <span class="text-[11px] text-gray-500">Click en un cuadro para aplicar</span>
+                </div>
+                <div id="pantoneSwatchesGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-2 max-h-56 overflow-y-auto p-3 rounded-2xl bg-[#0e1118] border border-white/10">
+                    <!-- Muestras renderizadas por JS -->
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="button" onclick="closeSwatchPicker()" class="px-4 py-2 rounded-xl bg-[#151922] hover:bg-[#1c222e] text-gray-300 text-xs font-semibold border border-white/10 cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmSwatchSelection()" class="btn-coral text-xs px-5 py-2.5 cursor-pointer">
+                    Aplicar Color
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- ADMIN BUILDER MODAL -->
     <div id="adminModal" class="fixed inset-0 bg-black/85 backdrop-blur-xl z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
@@ -383,16 +512,16 @@
                     </div>
                     <div>
                         <h3 class="text-xl font-bold text-white">Panel Administrador — Diseñador de Plan Mensual</h3>
-                        <p class="text-xs text-gray-400">Configura la Canción del Mes, enlaces de recursos y los servicios</p>
+                        <p class="text-xs text-gray-400">Configura la Canción del Mes, enlaces, paleta de colores y servicios</p>
                     </div>
                 </div>
-                <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white text-2xl px-2 transition">
+                <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white text-2xl px-2 transition cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <!-- Modal Scrollable Content -->
-            <div class="p-8 overflow-y-auto space-y-6">
+            <div class="p-8 overflow-y-auto space-y-8">
                 <!-- General Month, CDM & Resource Links Settings -->
                 <div class="bg-[#0e1118] p-5 rounded-3xl border border-white/10 grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
@@ -421,11 +550,33 @@
                     </div>
                 </div>
 
+                <!-- Sección Paleta de Colores del Mes (5 colores por fecha) -->
+                <div class="bg-[#0e1118] p-5 rounded-3xl border border-white/10 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-coralLight uppercase tracking-widest">Paleta de Colores por Fecha (Máx. 5 colores)</h4>
+                            <p class="text-xs text-gray-400 mt-0.5">Añade o elimina fechas, ordena colores o escoge tonos en la grilla / cuentagotas</p>
+                        </div>
+                        <button type="button" onclick="addPaletteDateRow()" class="px-4 py-2 glow-coral-pill text-white rounded-2xl text-xs font-semibold transition flex items-center gap-2 shadow-md cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> + Añadir fecha
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Nota de Vestimenta Alternativa</label>
+                        <input type="text" id="paletteDressNoteInput" class="w-full bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
+                    </div>
+
+                    <div id="paletteAdminDatesContainer" class="space-y-3">
+                        <!-- Filas de fechas de paleta generadas aquí -->
+                    </div>
+                </div>
+
                 <!-- Dynamic Weeks Section -->
                 <div>
                     <div class="flex items-center justify-between mb-4">
                         <h4 class="text-sm font-bold text-coralLight uppercase tracking-widest">Semanas / Servicios del Mes</h4>
-                        <button onclick="addNewWeekForm()" class="px-4 py-2 glow-coral-pill text-white rounded-2xl text-xs font-semibold transition flex items-center gap-2 shadow-md">
+                        <button onclick="addNewWeekForm()" class="px-4 py-2 glow-coral-pill text-white rounded-2xl text-xs font-semibold transition flex items-center gap-2 shadow-md cursor-pointer">
                             <i class="fa-solid fa-plus"></i> + Agregar Otro Servicio/Semana
                         </button>
                     </div>
@@ -440,18 +591,18 @@
             <!-- Modal Footer -->
             <div class="p-6 border-t border-white/10 bg-[#0e1118]/80 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <button onclick="exportJSONBackup()" class="px-4 py-2.5 bg-[#151922] hover:bg-[#1c222e] text-gray-300 text-xs font-medium rounded-2xl border border-white/10 transition flex items-center gap-1.5 shadow-sm">
+                    <button onclick="exportJSONBackup()" class="px-4 py-2.5 bg-[#151922] hover:bg-[#1c222e] text-gray-300 text-xs font-medium rounded-2xl border border-white/10 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                         <i class="fa-solid fa-download"></i> Respaldar JSON
                     </button>
-                    <button onclick="resetDefaultPlans()" class="px-4 py-2.5 bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 border border-rose-700/40 text-xs font-medium rounded-2xl transition shadow-sm">
+                    <button onclick="resetDefaultPlans()" class="px-4 py-2.5 bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 border border-rose-700/40 text-xs font-medium rounded-2xl transition shadow-sm cursor-pointer">
                         Restablecer Original
                     </button>
                 </div>
                 <div class="flex items-center gap-3">
-                    <button onclick="closeAdminModal()" class="px-5 py-2.5 bg-[#151922] hover:bg-[#1c222e] text-gray-300 text-xs font-semibold rounded-2xl border border-white/10 transition">
+                    <button onclick="closeAdminModal()" class="px-5 py-2.5 bg-[#151922] hover:bg-[#1c222e] text-gray-300 text-xs font-semibold rounded-2xl border border-white/10 transition cursor-pointer">
                         Cancelar
                     </button>
-                    <button onclick="saveAllAdminPlans()" class="px-7 py-2.5 btn-coral text-xs font-bold rounded-2xl flex items-center gap-2 shadow-lg">
+                    <button onclick="saveAllAdminPlans()" class="px-7 py-2.5 btn-coral text-xs font-bold rounded-2xl flex items-center gap-2 shadow-lg cursor-pointer">
                         <i class="fa-solid fa-floppy-disk"></i> Save Plan
                     </button>
                 </div>
@@ -462,6 +613,28 @@
     <!-- APPLICATION LOGIC -->
     <script>
         const ADMIN_PASS = "admin2026";
+        const MAX_PALETTE_COLORS = 5;
+
+        const PANTONE_SWATCHES = [
+            "#111317", "#374151", "#6b7280", "#9ca3af", "#d1d5db", "#f3f4f6", "#ffffff", "#fef3c7",
+            "#fde68a", "#fcd34d", "#fbbf24", "#f59e0b", "#d97706", "#b45309", "#92400e", "#78350f",
+            "#e8dcc8", "#d6c3a5", "#c5a882", "#b08d63", "#9b764b", "#825d38", "#694829", "#4f341c",
+            "#fecaca", "#fca5a5", "#f87171", "#ef4444", "#dc2626", "#b91c1c", "#991b1b", "#7f1d1d",
+            "#fbcfe8", "#f9a8d4", "#f472b6", "#ec4899", "#db2777", "#be185d", "#9d174d", "#831843",
+            "#ddd6fe", "#c4b5fd", "#a78bfa", "#8b5cf6", "#7c3aed", "#6d28d9", "#5b21b6", "#4c1d95",
+            "#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb", "#1d4ed8", "#1e40af", "#1e3a8a",
+            "#bae6fd", "#7dd3fc", "#38bdf8", "#0ea5e9", "#0284c7", "#0369a1", "#6ea8d6", "#4b83b4",
+            "#a7f3d0", "#6ee7b7", "#34d399", "#10b981", "#059669", "#047857", "#065f46", "#064e3b",
+            "#d9f99d", "#bef264", "#a3e635", "#84cc16", "#65a30d", "#4d7c0f", "#3f6212", "#365314"
+        ];
+
+        const DEFAULT_PALETTE_DATES = [
+            { id: "pal-1", label: "JUEVES 03", badgeColor: "#f43f5e", colors: ["#111317", "#9ca3af", "#d6c3a5", "#f3f4f6", "#6ea8d6"] },
+            { id: "pal-2", label: "SÁBADO 05", badgeColor: "#0ea5e9", colors: ["#111317", "#9ca3af", "#d6c3a5", "#f3f4f6", "#78350f"] },
+            { id: "pal-3", label: "DOMINGO 06", badgeColor: "#f43f5e", colors: ["#111317", "#9ca3af", "#d6c3a5", "#f3f4f6", "#6ea8d6"] },
+            { id: "pal-4", label: "JUEVES 10", badgeColor: "#0ea5e9", colors: ["#111317", "#9ca3af", "#d6c3a5", "#f3f4f6", "#9b764b"] },
+            { id: "pal-5", label: "DOMINGO 13", badgeColor: "#3b82f6", colors: ["#111317", "#9ca3af", "#d6c3a5", "#f3f4f6", "#6ea8d6"] }
+        ];
 
         const initialData = {
             monthTitle: "Noviembre 2026",
@@ -470,6 +643,10 @@
             cdmYoutubeUrl: "https://www.youtube.com/watch?v=FWbT3w7agHc",
             multitracksUrl: "https://mega.nz/",
             letrasUrl: "https://drive.google.com/",
+            colorPalette: {
+                dressNote: "Si tienes una prenda de color similar, puedes usarla. Recuerda mantener un estilo adecuado para el servicio.",
+                dates: JSON.parse(JSON.stringify(DEFAULT_PALETTE_DATES))
+            },
             plans: [
                 {
                     id: "plan-1",
@@ -652,6 +829,9 @@
         window.currentWorshipData = JSON.parse(JSON.stringify(initialData));
         let currentFilterMember = "";
         let tempEditingPlans = [];
+        let tempEditingPaletteDates = [];
+        let activeSwatchTarget = null;
+        let pendingSwatchColor = "#6ea8d6";
         let ytPlayer = null;
 
         const INSTRUMENT_OPTIONS = [
@@ -665,6 +845,31 @@
             { name: "Percussion", icon: "🪘" },
             { name: "Synth / Keyboards", icon: "🎹" }
         ];
+
+        function isValidHex(hex) {
+            return /^#[0-9A-Fa-f]{6}$/.test(String(hex || '').trim());
+        }
+
+        function sanitizeHex(hex, fallback = "#6ea8d6") {
+            const trimmed = String(hex || '').trim();
+            return isValidHex(trimmed) ? trimmed : fallback;
+        }
+
+        function getNormalizedPalette(dataObj) {
+            const src = dataObj?.colorPalette || initialData.colorPalette;
+            const datesRaw = Array.isArray(src.dates) ? src.dates : DEFAULT_PALETTE_DATES;
+            return {
+                dressNote: src.dressNote || initialData.colorPalette.dressNote,
+                dates: datesRaw.map((d, idx) => ({
+                    id: d?.id || `pal-${idx + 1}`,
+                    label: d?.label || `FECHA ${idx + 1}`,
+                    badgeColor: sanitizeHex(d?.badgeColor, idx % 2 === 0 ? "#f43f5e" : "#0ea5e9"),
+                    colors: (Array.isArray(d?.colors) ? d.colors : [])
+                        .slice(0, MAX_PALETTE_COLORS)
+                        .map(c => sanitizeHex(c, "#9ca3af"))
+                }))
+            };
+        }
 
         function saveWorshipData(data) {
             window.currentWorshipData = data;
@@ -753,7 +958,6 @@
             return Array.from(membersSet).sort();
         }
 
-        // Funciones del menú desplegable personalizado para mantener el look & feel en móvil y PC
         window.toggleCustomDropdown = function() {
             const list = document.getElementById('customDropdownList');
             const chevron = document.getElementById('dropdownChevron');
@@ -779,9 +983,9 @@
             const listContainer = document.getElementById('customDropdownList');
             if (!listContainer) return;
             const members = getAllUniqueMembers();
-            
+
             let html = `<div onclick="selectMember('')" class="px-3.5 py-2.5 rounded-xl hover:bg-white/10 cursor-pointer text-gray-300 text-sm font-medium transition flex items-center gap-2">🔍 Ver Mi Agenda...</div>`;
-            
+
             members.forEach(m => {
                 const isSelected = currentFilterMember === m;
                 html += `<div onclick="selectMember('${m}')" class="px-3.5 py-2.5 rounded-xl hover:bg-coralGlow/20 cursor-pointer text-sm font-medium transition flex items-center justify-between ${isSelected ? 'bg-coralGlow/25 text-white font-bold' : 'text-gray-200'}">
@@ -789,9 +993,9 @@
                     ${isSelected ? '<i class="fa-solid fa-check text-coralLight text-xs"></i>' : ''}
                 </div>`;
             });
-            
+
             listContainer.innerHTML = html;
-            
+
             const labelEl = document.getElementById('customDropdownLabel');
             if (labelEl) {
                 labelEl.textContent = currentFilterMember ? `👤 ${currentFilterMember}` : "🔍 Ver Mi Agenda...";
@@ -806,7 +1010,7 @@
             if (labelEl) {
                 labelEl.textContent = currentFilterMember ? `👤 ${currentFilterMember}` : "🔍 Ver Mi Agenda...";
             }
-            
+
             const list = document.getElementById('customDropdownList');
             if (list) list.classList.add('hidden');
             const chevron = document.getElementById('dropdownChevron');
@@ -824,19 +1028,255 @@
             window.selectMember("");
         }
 
+        /* ================= VENTANA FLOTANTE PALETA DE COLORES ================= */
+        window.openPaletteModal = function() {
+            const data = window.currentWorshipData || initialData;
+            const palette = getNormalizedPalette(data);
+            const monthLabel = (data.monthTitle || initialData.monthTitle).toUpperCase();
+
+            document.getElementById('paletteModalMonth').textContent = monthLabel;
+            document.getElementById('paletteDressNote').textContent = palette.dressNote;
+
+            const listEl = document.getElementById('paletteDatesList');
+            if (!palette.dates.length) {
+                listEl.innerHTML = `<p class="text-sm text-gray-400 text-center py-6">No hay fechas configuradas en la paleta de este mes.</p>`;
+            } else {
+                listEl.innerHTML = palette.dates.map(d => {
+                    const circlesHtml = d.colors.map(hex => `
+                        <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/25 shadow-md flex-shrink-0" style="background-color: ${hex};" title="${hex}"></span>
+                    `).join('');
+
+                    return `
+                        <div class="bg-[#151922]/90 border border-white/10 rounded-2xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center gap-4">
+                            <div class="sm:w-40 flex-shrink-0">
+                                <span class="inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-white tracking-wide shadow" style="background-color: ${d.badgeColor};">
+                                    ${d.label}
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                                ${circlesHtml || '<span class="text-xs text-gray-500 italic">Sin colores asignados</span>'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('paletteModal').classList.remove('hidden');
+        }
+
+        window.closePaletteModal = function() {
+            document.getElementById('paletteModal').classList.add('hidden');
+        }
+
+        /* ================= SELECTOR PANTONE / EYEDROPPER ================= */
+        function renderPantoneSwatchesGrid() {
+            const grid = document.getElementById('pantoneSwatchesGrid');
+            if (!grid) return;
+            grid.innerHTML = PANTONE_SWATCHES.map(hex => {
+                const isActive = pendingSwatchColor.toLowerCase() === hex.toLowerCase();
+                return `
+                    <button type="button" onclick="pickSwatchFromGrid('${hex}')" title="${hex}" class="w-full aspect-square rounded-lg border transition transform hover:scale-105 cursor-pointer ${
+                        isActive ? 'border-white ring-2 ring-coralGlow scale-105' : 'border-white/15'
+                    }" style="background-color: ${hex};"></button>
+                `;
+            }).join('');
+        }
+
+        function syncSwatchPickerUI() {
+            const preview = document.getElementById('swatchPreviewCircle');
+            const hexInput = document.getElementById('swatchHexInput');
+            const nativeInput = document.getElementById('swatchNativeColor');
+            if (preview) preview.style.backgroundColor = pendingSwatchColor;
+            if (hexInput && document.activeElement !== hexInput) hexInput.value = pendingSwatchColor.toUpperCase();
+            if (nativeInput) nativeInput.value = pendingSwatchColor;
+            renderPantoneSwatchesGrid();
+        }
+
+        window.openSwatchPicker = function(target, currentColor) {
+            activeSwatchTarget = target;
+            pendingSwatchColor = sanitizeHex(currentColor, "#6ea8d6");
+            syncSwatchPickerUI();
+
+            const dropBtn = document.getElementById('eyeDropperBtn');
+            if (dropBtn) {
+                if (!('EyeDropper' in window)) {
+                    dropBtn.classList.add('opacity-45');
+                    dropBtn.title = "Tu navegador no soporta EyeDropper; usa el selector de tono o HEX";
+                } else {
+                    dropBtn.classList.remove('opacity-45');
+                    dropBtn.title = "Tomar color de pantalla con cuentagotas";
+                }
+            }
+
+            document.getElementById('swatchPickerModal').classList.remove('hidden');
+        }
+
+        window.closeSwatchPicker = function() {
+            activeSwatchTarget = null;
+            document.getElementById('swatchPickerModal').classList.add('hidden');
+        }
+
+        window.pickSwatchFromGrid = function(hex) {
+            pendingSwatchColor = sanitizeHex(hex, pendingSwatchColor);
+            syncSwatchPickerUI();
+        }
+
+        window.onSwatchHexType = function(val) {
+            let v = String(val || '').trim();
+            if (v && !v.startsWith('#')) v = '#' + v;
+            if (isValidHex(v)) {
+                pendingSwatchColor = v;
+                const preview = document.getElementById('swatchPreviewCircle');
+                const nativeInput = document.getElementById('swatchNativeColor');
+                if (preview) preview.style.backgroundColor = v;
+                if (nativeInput) nativeInput.value = v;
+                renderPantoneSwatchesGrid();
+            }
+        }
+
+        window.onSwatchNativeChange = function(val) {
+            pendingSwatchColor = sanitizeHex(val, pendingSwatchColor);
+            syncSwatchPickerUI();
+        }
+
+        window.triggerEyeDropper = async function() {
+            if (!('EyeDropper' in window)) {
+                document.getElementById('swatchNativeColor')?.click();
+                return;
+            }
+            try {
+                const eyeDropper = new window.EyeDropper();
+                const result = await eyeDropper.open();
+                if (result?.sRGBHex) {
+                    pendingSwatchColor = sanitizeHex(result.sRGBHex, pendingSwatchColor);
+                    syncSwatchPickerUI();
+                }
+            } catch (_) {
+                // Cancelado por el usuario
+            }
+        }
+
+        window.confirmSwatchSelection = function() {
+            if (!activeSwatchTarget) return;
+            const { type, dIdx, cIdx } = activeSwatchTarget;
+            const item = tempEditingPaletteDates[dIdx];
+            if (!item) return;
+
+            if (type === 'badge') {
+                item.badgeColor = pendingSwatchColor;
+            } else if (type === 'color') {
+                if (!Array.isArray(item.colors)) item.colors = [];
+                if (typeof cIdx === 'number' && cIdx >= 0 && cIdx < item.colors.length) {
+                    item.colors[cIdx] = pendingSwatchColor;
+                } else if (item.colors.length < MAX_PALETTE_COLORS) {
+                    item.colors.push(pendingSwatchColor);
+                }
+            }
+
+            renderPaletteAdminDates();
+            window.closeSwatchPicker();
+        }
+
+        /* ================= ADMIN PALETA DE COLORES ================= */
+        window.addPaletteDateRow = function() {
+            const idx = tempEditingPaletteDates.length;
+            tempEditingPaletteDates.push({
+                id: `pal-${Date.now()}`,
+                label: `FECHA ${idx + 1}`,
+                badgeColor: idx % 2 === 0 ? "#f43f5e" : "#0ea5e9",
+                colors: ["#111317", "#9ca3af", "#d6c3a5", "#f3f4f6", "#6ea8d6"]
+            });
+            renderPaletteAdminDates();
+        }
+
+        window.removePaletteDateRow = function(dIdx) {
+            tempEditingPaletteDates.splice(dIdx, 1);
+            renderPaletteAdminDates();
+        }
+
+        window.movePaletteColor = function(dIdx, cIdx, direction) {
+            const colors = tempEditingPaletteDates[dIdx]?.colors;
+            if (!Array.isArray(colors)) return;
+            const targetIdx = cIdx + direction;
+            if (targetIdx < 0 || targetIdx >= colors.length) return;
+            const temp = colors[cIdx];
+            colors[cIdx] = colors[targetIdx];
+            colors[targetIdx] = temp;
+            renderPaletteAdminDates();
+        }
+
+        window.removePaletteColor = function(dIdx, cIdx) {
+            const colors = tempEditingPaletteDates[dIdx]?.colors;
+            if (!Array.isArray(colors)) return;
+            colors.splice(cIdx, 1);
+            renderPaletteAdminDates();
+        }
+
+        function renderPaletteAdminDates() {
+            const container = document.getElementById('paletteAdminDatesContainer');
+            if (!container) return;
+
+            if (!tempEditingPaletteDates.length) {
+                container.innerHTML = `<div class="text-xs text-gray-500 italic py-3">Sin fechas en la paleta. Pulsa "+ Añadir fecha" para crear una.</div>`;
+                return;
+            }
+
+            container.innerHTML = tempEditingPaletteDates.map((d, dIdx) => {
+                const colors = Array.isArray(d.colors) ? d.colors : [];
+                const colorChipsHtml = colors.map((hex, cIdx) => `
+                    <div class="flex items-center gap-1 bg-[#151922] border border-white/10 rounded-xl px-2 py-1.5">
+                        <button type="button" onclick="openSwatchPicker({ type: 'color', dIdx: ${dIdx}, cIdx: ${cIdx} }, '${hex}')" class="w-7 h-7 rounded-full border border-white/25 shadow cursor-pointer flex-shrink-0" style="background-color: ${hex};" title="Cambiar color (${hex})"></button>
+                        <button type="button" onclick="movePaletteColor(${dIdx}, ${cIdx}, -1)" ${cIdx === 0 ? 'disabled' : ''} class="text-gray-400 hover:text-white disabled:opacity-25 px-1 text-xs cursor-pointer" title="Mover izquierda">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" onclick="movePaletteColor(${dIdx}, ${cIdx}, 1)" ${cIdx === colors.length - 1 ? 'disabled' : ''} class="text-gray-400 hover:text-white disabled:opacity-25 px-1 text-xs cursor-pointer" title="Mover derecha">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button type="button" onclick="removePaletteColor(${dIdx}, ${cIdx})" class="text-gray-500 hover:text-rose-400 px-1 text-xs cursor-pointer" title="Quitar color">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `).join('');
+
+                const addColorBtnHtml = colors.length < MAX_PALETTE_COLORS
+                    ? `<button type="button" onclick="openSwatchPicker({ type: 'color', dIdx: ${dIdx} }, '#6ea8d6')" class="px-3 py-2 rounded-xl bg-[#151922] hover:bg-[#1c222e] border border-dashed border-white/20 text-xs font-semibold text-coralLight flex items-center gap-1.5 transition cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Color (${colors.length}/${MAX_PALETTE_COLORS})
+                       </button>`
+                    : `<span class="text-[11px] text-gray-500 px-2">Máx. 5 colores</span>`;
+
+                return `
+                    <div class="bg-[#151922]/75 border border-white/10 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
+                                <button type="button" onclick="openSwatchPicker({ type: 'badge', dIdx: ${dIdx} }, '${d.badgeColor}')" class="w-8 h-8 rounded-full border border-white/30 flex-shrink-0 cursor-pointer" style="background-color: ${d.badgeColor};" title="Color de etiqueta"></button>
+                                <input type="text" value="${d.label}" onchange="tempEditingPaletteDates[${dIdx}].label = this.value" placeholder="Ej: JUEVES 03" class="flex-1 bg-[#0e1118] border border-white/10 text-xs sm:text-sm font-bold text-white rounded-xl px-3 py-2 focus:border-coralGlow focus:outline-none">
+                            </div>
+                            <button type="button" onclick="removePaletteDateRow(${dIdx})" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-trash-can"></i> Eliminar
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${colorChipsHtml}
+                            ${addColorBtnHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         window.renderMainView = function() {
             const data = window.currentWorshipData || initialData;
             document.getElementById('monthSubHeader').textContent = `Planificador de Servicios • ${data.monthTitle || initialData.monthTitle}`;
             document.getElementById('cdmDisplayTitle').textContent = data.cdmTitle || initialData.cdmTitle;
             document.getElementById('cdmDisplayArtist').textContent = data.cdmArtist || initialData.cdmArtist;
 
-            // Actualizar enlaces de Multitracks y Letras
             const mtUrl = data.multitracksUrl || "https://mega.nz/";
             const ltUrl = data.letrasUrl || "https://drive.google.com/";
-            
+
             const mtLinkEl = document.getElementById('multitracksLinkDisplay');
             const ltLinkEl = document.getElementById('letrasLinkDisplay');
-            
+
             if (mtLinkEl) {
                 mtLinkEl.href = mtUrl;
                 mtLinkEl.textContent = mtUrl;
@@ -848,16 +1288,16 @@
 
             const ytUrl = data.cdmYoutubeUrl || "https://www.youtube.com/watch?v=FWbT3w7agHc";
             const videoId = extractYouTubeId(ytUrl);
-            
+
             const thumbnailImg = document.getElementById('youtubeThumbnail');
             const ytLinkBtn = document.getElementById('youtubeExternalLink');
-            
+
             if (thumbnailImg) thumbnailImg.src = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
             if (ytLinkBtn) ytLinkBtn.href = ytUrl;
 
             const overlay = document.getElementById('videoThumbnailOverlay');
             if (overlay) overlay.classList.remove('hidden');
-            
+
             if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
                 ytPlayer.stopVideo();
             }
@@ -973,7 +1413,6 @@
 
                 card.innerHTML = `
                     <div>
-                        <!-- Header con Píldora Sólida (Celeste o Rosado) -->
                         <div class="pb-5 border-b border-white/10 mb-5 flex items-center justify-between">
                             <div>
                                 <div class="text-xs font-extrabold ${subtitleColorClass} tracking-widest uppercase mb-2">
@@ -1052,14 +1491,14 @@
             if (currentFilterMember !== "") {
                 filterBanner.classList.remove('hidden');
                 document.getElementById('filterMemberName').textContent = currentFilterMember;
-                
+
                 let scheduleText = "";
                 if (memberAssignments.length > 0) {
                     scheduleText = `🗓️ <strong>${currentFilterMember}</strong> está asignado(a): ${memberAssignments.join(', ')}.`;
                 } else {
                     scheduleText = `🗓️ ${currentFilterMember} no tiene asignaciones registradas este mes.`;
                 }
-                
+
                 document.getElementById('filterDetailedSchedule').innerHTML = scheduleText;
                 document.getElementById('filterStats').textContent = `Participa en ${matchedCardsCount} de ${plansList.length} servicios con ${totalRolesForFilter} asignación(es) total(es).`;
             } else {
@@ -1091,13 +1530,18 @@
 
         window.openAdminModal = function() {
             tempEditingPlans = JSON.parse(JSON.stringify(window.currentWorshipData?.plans || []));
+            const normalizedPalette = getNormalizedPalette(window.currentWorshipData);
+            tempEditingPaletteDates = JSON.parse(JSON.stringify(normalizedPalette.dates));
+
             document.getElementById('monthInput').value = window.currentWorshipData.monthTitle || initialData.monthTitle;
             document.getElementById('cdmTitleInput').value = window.currentWorshipData.cdmTitle || initialData.cdmTitle;
             document.getElementById('cdmArtistInput').value = window.currentWorshipData.cdmArtist || initialData.cdmArtist;
             document.getElementById('cdmYoutubeInput').value = window.currentWorshipData.cdmYoutubeUrl || "https://www.youtube.com/watch?v=FWbT3w7agHc";
             document.getElementById('multitracksUrlInput').value = window.currentWorshipData.multitracksUrl || "https://mega.nz/";
             document.getElementById('letrasUrlInput').value = window.currentWorshipData.letrasUrl || "https://drive.google.com/";
+            document.getElementById('paletteDressNoteInput').value = normalizedPalette.dressNote;
 
+            renderPaletteAdminDates();
             renderWeeksBuilder();
             document.getElementById('adminModal').classList.remove('hidden');
         }
@@ -1149,14 +1593,14 @@
                     <div class="flex items-center gap-3 mb-3">
                         <input type="text" placeholder="Nombre del Vocalista" value="${v?.singer || ''}" onchange="updateVocalSinger(${wIdx}, ${vIdx}, this.value)" class="w-1/2 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
                         <input type="text" placeholder="Nombre de la Canción" value="${v?.song || ''}" onchange="updateVocalSong(${wIdx}, ${vIdx}, this.value)" class="w-1/2 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
-                        <button onclick="removeVocalRow(${wIdx}, ${vIdx})" class="text-gray-500 hover:text-rose-400 p-2"><i class="fa-solid fa-trash-can"></i></button>
+                        <button onclick="removeVocalRow(${wIdx}, ${vIdx})" class="text-gray-500 hover:text-rose-400 p-2 cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 `).join('');
 
                 const corosTags = coros.map((c, cIdx) => `
                     <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl glow-coral-pill text-xs sm:text-sm text-white font-medium">
                         ${c}
-                        <button onclick="removeCoroTag(${wIdx}, ${cIdx})" class="text-rose-200 hover:text-white"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        <button onclick="removeCoroTag(${wIdx}, ${cIdx})" class="text-rose-200 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </span>
                 `).join(' ');
 
@@ -1171,7 +1615,7 @@
                                 ${optionsHtml}
                             </select>
                             <input type="text" placeholder="Nombre del Músico" value="${b?.musician || ''}" onchange="updateBandMusician(${wIdx}, ${bIdx}, this.value)" class="w-1/2 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
-                            <button onclick="removeBandRow(${wIdx}, ${bIdx})" class="text-gray-500 hover:text-rose-400 p-2"><i class="fa-solid fa-trash-can"></i></button>
+                            <button onclick="removeBandRow(${wIdx}, ${bIdx})" class="text-gray-500 hover:text-rose-400 p-2 cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     `;
                 }).join('');
@@ -1182,7 +1626,7 @@
                             <input type="text" value="${plan.title || ''}" onchange="tempEditingPlans[${wIdx}].title = this.value" placeholder="Fecha (Ej: JUEVES 5)" class="bg-[#151922] border border-white/10 text-sm font-bold text-white rounded-2xl p-3 focus:outline-none">
                             <input type="text" value="${plan.subtitle || ''}" onchange="tempEditingPlans[${wIdx}].subtitle = this.value" placeholder="Tipo de Servicio" class="bg-[#151922] border border-white/10 text-xs text-coralLight rounded-2xl p-3 focus:outline-none font-medium">
                         </div>
-                        <button onclick="removeWeekForm(${wIdx})" class="text-rose-400 hover:text-rose-300 p-2.5 text-base transition" title="Eliminar semana completa">
+                        <button onclick="removeWeekForm(${wIdx})" class="text-rose-400 hover:text-rose-300 p-2.5 text-base transition cursor-pointer" title="Eliminar semana completa">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
@@ -1190,7 +1634,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Vocales & Canciones</label>
-                            <button onclick="addVocalRow(${wIdx})" class="text-xs text-coralLight hover:text-white font-semibold">+ Agregar Vocal</button>
+                            <button onclick="addVocalRow(${wIdx})" class="text-xs text-coralLight hover:text-white font-semibold cursor-pointer">+ Agregar Vocal</button>
                         </div>
                         ${vocalsRows}
                     </div>
@@ -1199,7 +1643,7 @@
                         <label class="block text-xs font-bold text-coralLight uppercase tracking-wider mb-2">Coros (Presione ENTER para agregar)</label>
                         <div class="flex gap-2.5 mb-3">
                             <input type="text" id="coroInput-${wIdx}" placeholder="Escriba un nombre y presione Enter..." onkeydown="handleCoroKeyDown(event, ${wIdx})" class="flex-1 bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-3 text-white focus:border-coralGlow focus:outline-none">
-                            <button onclick="addCoroFromInput(${wIdx})" class="px-4 py-2 glow-coral-pill text-xs sm:text-sm text-white rounded-2xl font-semibold transition">+ Agregar</button>
+                            <button onclick="addCoroFromInput(${wIdx})" class="px-4 py-2 glow-coral-pill text-xs sm:text-sm text-white rounded-2xl font-semibold transition cursor-pointer">+ Agregar</button>
                         </div>
                         <div class="flex flex-wrap gap-2">
                             ${corosTags || '<span class="text-xs text-gray-500 italic">Sin coristas asignados</span>'}
@@ -1209,7 +1653,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <label class="text-xs font-bold text-cyan-300 uppercase tracking-wider">Banda / Instrumentos</label>
-                            <button onclick="addBandRow(${wIdx})" class="text-xs text-cyan-300 hover:text-cyan-200 font-semibold">+ Agregar Instrumento</button>
+                            <button onclick="addBandRow(${wIdx})" class="text-xs text-cyan-300 hover:text-cyan-200 font-semibold cursor-pointer">+ Agregar Instrumento</button>
                         </div>
                         ${bandRows}
                     </div>
@@ -1311,6 +1755,15 @@
         }
 
         window.saveAllAdminPlans = function() {
+            const cleanedPaletteDates = tempEditingPaletteDates.map((d, idx) => ({
+                id: d.id || `pal-${idx + 1}`,
+                label: (d.label || `FECHA ${idx + 1}`).trim(),
+                badgeColor: sanitizeHex(d.badgeColor, idx % 2 === 0 ? "#f43f5e" : "#0ea5e9"),
+                colors: (Array.isArray(d.colors) ? d.colors : [])
+                    .slice(0, MAX_PALETTE_COLORS)
+                    .map(c => sanitizeHex(c, "#9ca3af"))
+            }));
+
             const newMonthData = {
                 monthTitle: document.getElementById('monthInput').value || "Noviembre 2026",
                 cdmTitle: document.getElementById('cdmTitleInput').value || "UN ENCUENTRO CONTIGO",
@@ -1318,6 +1771,10 @@
                 cdmYoutubeUrl: document.getElementById('cdmYoutubeInput').value || "https://www.youtube.com/watch?v=FWbT3w7agHc",
                 multitracksUrl: document.getElementById('multitracksUrlInput').value || "https://mega.nz/",
                 letrasUrl: document.getElementById('letrasUrlInput').value || "https://drive.google.com/",
+                colorPalette: {
+                    dressNote: document.getElementById('paletteDressNoteInput').value || initialData.colorPalette.dressNote,
+                    dates: cleanedPaletteDates
+                },
                 plans: tempEditingPlans
             };
 
