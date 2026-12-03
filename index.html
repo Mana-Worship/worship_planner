@@ -187,6 +187,13 @@
             box-shadow: 0 8px 30px rgba(255, 92, 66, 0.6);
         }
 
+        .charts-glow {
+            box-shadow: 0 0 28px rgba(255, 92, 66, 0.55), inset 0 0 10px rgba(255, 123, 99, 0.25);
+        }
+        .charts-glow:hover {
+            box-shadow: 0 0 36px rgba(255, 92, 66, 0.78), inset 0 0 12px rgba(255, 123, 99, 0.35);
+        }
+
         @media print {
             body {
                 background: white !important;
@@ -413,7 +420,7 @@
                                     <span>chicas_ejemplo.jpg</span>
                                 </div>
                             </div>
-                            <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 px-5 py-1 rounded-full bg-[#121620] border border-coralGlow/45 text-white text-xm font-semibold tracking-wide shadow-lg whitespace-nowrap">Chicas</span>
+                            <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 px-7 py-1.5 rounded-full bg-[#121620] border border-coralGlow/45 text-white text-sm font-semibold tracking-wide shadow-lg whitespace-nowrap">Chicas</span>
                         </div>
                         <div class="relative flex flex-col items-center overflow-visible">
                             <div class="w-full h-44 sm:h-52 rounded-2xl overflow-hidden bg-[#1d2330] border border-white/10 flex items-center justify-center">
@@ -423,7 +430,7 @@
                                     <span>chicos_ejemplo.jpg</span>
                                 </div>
                             </div>
-                            <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 px-5 py-1 rounded-full bg-[#121620] border border-coralGlow/45 text-white text-xm font-semibold tracking-wide shadow-lg whitespace-nowrap">Chicos</span>
+                            <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 px-7 py-1.5 rounded-full bg-[#121620] border border-coralGlow/45 text-white text-sm font-semibold tracking-wide shadow-lg whitespace-nowrap">Chicos</span>
                         </div>
                     </div>
                 </div>
@@ -667,6 +674,7 @@
                     ],
                     talkback: "Kim",
                     multitracks: "Fabio",
+                    chartsUrl: "",
                     ofrendas: "Sing Out — Ron Kenoly"
                 },
                 {
@@ -688,6 +696,7 @@
                     ],
                     talkback: "Dannie",
                     multitracks: "Fabio",
+                    chartsUrl: "",
                     ofrendas: "Sing Out — Ron Kenoly"
                 },
                 {
@@ -710,6 +719,7 @@
                     ],
                     talkback: "Brandy",
                     multitracks: "Caro",
+                    chartsUrl: "",
                     ofrendas: "Saltando — DM"
                 },
                 {
@@ -731,6 +741,7 @@
                     ],
                     talkback: "Brandy",
                     multitracks: "Fher",
+                    chartsUrl: "",
                     ofrendas: "Saltando — DM"
                 },
                 {
@@ -754,6 +765,7 @@
                     ],
                     talkback: "Kim",
                     multitracks: "Caro",
+                    chartsUrl: "",
                     ofrendas: "Mi Refugio — G12"
                 },
                 {
@@ -775,6 +787,7 @@
                     ],
                     talkback: "Gabriel",
                     multitracks: "Fher",
+                    chartsUrl: "",
                     ofrendas: "Mi Refugio — G12"
                 },
                 {
@@ -798,6 +811,7 @@
                     ],
                     talkback: "Dannie",
                     multitracks: "Fher",
+                    chartsUrl: "",
                     ofrendas: "Has Aumentado — DM"
                 },
                 {
@@ -820,6 +834,7 @@
                     ],
                     talkback: "Alex",
                     multitracks: "Fabio",
+                    chartsUrl: "",
                     ofrendas: "Has Aumentado — DM"
                 }
             ]
@@ -853,6 +868,13 @@
         function sanitizeHex(hex, fallback = "#6ea8d6") {
             const trimmed = String(hex || '').trim();
             return isValidHex(trimmed) ? trimmed : fallback;
+        }
+
+        function sanitizeExternalUrl(url) {
+            const raw = String(url || '').trim();
+            if (!raw) return "";
+            if (/^https?:\/\//i.test(raw)) return raw;
+            return "https://" + raw;
         }
 
         function getNormalizedPalette(dataObj) {
@@ -1411,6 +1433,15 @@
                 if (isTbMatch) totalRolesForFilter++;
                 if (isMtMatch) totalRolesForFilter++;
 
+                const safeChartUrl = sanitizeExternalUrl(plan.chartsUrl);
+                const chartButtonHtml = safeChartUrl
+                    ? `<a href="${safeChartUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl glow-coral-pill text-rose-100 hover:text-white text-xs sm:text-sm font-bold transition shadow-md whitespace-nowrap">
+                        <span>Charts</span>
+                       </a>`
+                    : `<span class="inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-gray-500 text-xs sm:text-sm font-semibold cursor-not-allowed whitespace-nowrap" title="Sin enlace de Charts asignado">
+                        Charts
+                       </span>`;
+
                 card.innerHTML = `
                     <div>
                         <div class="pb-5 border-b border-white/10 mb-5 flex items-center justify-between">
@@ -1458,18 +1489,21 @@
                     </div>
 
                     <div class="pt-4 border-t border-white/10 space-y-3 text-xs sm:text-sm">
-                        <div class="grid grid-cols-2 gap-3 bg-[#0e1118]/60 p-3.5 rounded-2xl border border-white/5">
-                            <div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-3 bg-[#0e1118]/60 p-3.5 rounded-2xl border border-white/5">
+                            <div class="text-left">
                                 <span class="text-gray-400 text-xs block mb-0.5">TALK BACK</span> 
                                 <span class="font-bold ${isTbMatch ? 'highlight-person px-2 py-0.5 rounded text-white' : 'text-gray-200'}">
                                     ${plan.talkback ? `${plan.talkback} ✓` : '—'}
                                 </span>
                             </div>
-                            <div>
+                            <div class="sm:text-center">
                                 <span class="text-gray-400 text-xs block mb-0.5">MULTITRACKS</span> 
                                 <span class="font-bold ${isMtMatch ? 'highlight-person px-2 py-0.5 rounded text-white' : 'text-gray-200'}">
                                     ${plan.multitracks ? `${plan.multitracks} ✓` : '—'}
                                 </span>
+                            </div>
+                            <div class="flex sm:justify-end">
+                                ${chartButtonHtml}
                             </div>
                         </div>
 
@@ -1565,6 +1599,7 @@
                 ],
                 talkback: "",
                 multitracks: "",
+                chartsUrl: "",
                 ofrendas: ""
             });
             renderWeeksBuilder();
@@ -1672,6 +1707,11 @@
                             <input type="text" value="${plan.ofrendas || ''}" onchange="tempEditingPlans[${wIdx}].ofrendas = this.value" placeholder="Título" class="w-full bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-2.5 text-white">
                         </div>
                     </div>
+
+                    <div class="pt-2">
+                        <label class="block text-xs font-semibold text-coralLight uppercase tracking-wider mb-1.5">URL Charts (Google Drive / PDF de esta fecha)</label>
+                        <input type="text" value="${plan.chartsUrl || ''}" onchange="tempEditingPlans[${wIdx}].chartsUrl = this.value" placeholder="https://drive.google.com/file/d/..." class="w-full bg-[#151922] border border-white/10 text-xs sm:text-sm rounded-2xl p-2.5 text-white focus:border-coralGlow focus:outline-none">
+                    </div>
                 `;
 
                 container.appendChild(weekCard);
@@ -1764,6 +1804,11 @@
                     .map(c => sanitizeHex(c, "#9ca3af"))
             }));
 
+            const cleanedPlans = tempEditingPlans.map(p => ({
+                ...p,
+                chartsUrl: String(p?.chartsUrl || '').trim()
+            }));
+
             const newMonthData = {
                 monthTitle: document.getElementById('monthInput').value || "Noviembre 2026",
                 cdmTitle: document.getElementById('cdmTitleInput').value || "UN ENCUENTRO CONTIGO",
@@ -1775,7 +1820,7 @@
                     dressNote: document.getElementById('paletteDressNoteInput').value || initialData.colorPalette.dressNote,
                     dates: cleanedPaletteDates
                 },
-                plans: tempEditingPlans
+                plans: cleanedPlans
             };
 
             saveWorshipData(newMonthData);
