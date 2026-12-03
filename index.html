@@ -1435,10 +1435,10 @@
 
                 const safeChartUrl = sanitizeExternalUrl(plan.chartsUrl);
                 const chartButtonHtml = safeChartUrl
-                    ? `<a href="${safeChartUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl glow-coral-pill text-rose-100 hover:text-white text-xs sm:text-sm font-bold transition shadow-md whitespace-nowrap">
+                    ? `<a href="${safeChartUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl glow-coral-pill charts-glow text-rose-100 hover:text-white text-xs sm:text-sm font-bold transition shadow-md whitespace-nowrap">
                         <span>Charts</span>
                        </a>`
-                    : `<span class="inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-gray-500 text-xs sm:text-sm font-semibold cursor-not-allowed whitespace-nowrap" title="Sin enlace de Charts asignado">
+                    : `<span class="inline-flex items-center justify-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl bg-white/5 border border-white/10 text-gray-500 text-xs sm:text-sm font-semibold cursor-not-allowed whitespace-nowrap" title="Sin enlace de Charts asignado">
                         Charts
                        </span>`;
 
@@ -1489,20 +1489,20 @@
                     </div>
 
                     <div class="pt-4 border-t border-white/10 space-y-3 text-xs sm:text-sm">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-3 bg-[#0e1118]/60 p-3.5 rounded-2xl border border-white/5">
-                            <div class="text-left">
-                                <span class="text-gray-400 text-xs block mb-0.5">TALK BACK</span> 
-                                <span class="font-bold ${isTbMatch ? 'highlight-person px-2 py-0.5 rounded text-white' : 'text-gray-200'}">
+                        <div class="flex items-center justify-between gap-2 bg-[#0e1118]/60 px-3 py-3 sm:p-3.5 rounded-2xl border border-white/5">
+                            <div class="text-left min-w-0">
+                                <span class="text-gray-400 text-[10px] sm:text-xs block mb-0.5 truncate">TALK BACK</span>
+                                <span class="font-bold text-xs sm:text-sm ${isTbMatch ? 'highlight-person px-2 py-0.5 rounded text-white' : 'text-gray-200'}">
                                     ${plan.talkback ? `${plan.talkback} ✓` : '—'}
                                 </span>
                             </div>
-                            <div class="sm:text-center">
-                                <span class="text-gray-400 text-xs block mb-0.5">MULTITRACKS</span> 
-                                <span class="font-bold ${isMtMatch ? 'highlight-person px-2 py-0.5 rounded text-white' : 'text-gray-200'}">
+                            <div class="text-center min-w-0">
+                                <span class="text-gray-400 text-[10px] sm:text-xs block mb-0.5 truncate">MULTITRACKS</span>
+                                <span class="font-bold text-xs sm:text-sm ${isMtMatch ? 'highlight-person px-2 py-0.5 rounded text-white' : 'text-gray-200'}">
                                     ${plan.multitracks ? `${plan.multitracks} ✓` : '—'}
                                 </span>
                             </div>
-                            <div class="flex sm:justify-end">
+                            <div class="flex justify-end flex-shrink-0">
                                 ${chartButtonHtml}
                             </div>
                         </div>
