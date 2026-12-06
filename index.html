@@ -188,8 +188,10 @@
         }
 
         .charts-glow {
-            box-shadow: 0 0 28px rgba(255, 92, 66, 0.55), inset 0 0 10px rgba(255, 123, 99, 0.25);
+            box-shadow: 0 0 10px rgba(255, 92, 66, 0.55), inset 0 0 5px rgba(255, 123, 99, 0.25);
+            transition: box-shadow 0.2s ease, color 0.2s ease !important;
         }
+
         .charts-glow:hover {
             box-shadow: 0 0 36px rgba(255, 92, 66, 0.78), inset 0 0 12px rgba(255, 123, 99, 0.35);
         }
@@ -232,7 +234,7 @@
                                 WORSHIP
                             </span>
                         </div>
-                        <p class="text-sm text-gray-300 font-semibold mt-1.5" id="monthSubHeader">Planificador de Servicios • Noviembre 2026</p>
+                        <p class="text-sm text-gray-300 font-semibold mt-1.5" id="monthSubHeader">Planificador de Servicios • Diciembre 2026</p>
                     </div>
                 </div>
 
@@ -334,12 +336,12 @@
                     <div>
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-widest text-coralLight">Canción del Mes (CDM)</span>
-                            <a id="youtubeExternalLink" href="https://www.youtube.com/watch?v=FWbT3w7agHc" target="_blank" class="text-xs text-rose-300 hover:text-white bg-rose-500/20 hover:bg-rose-500/40 px-3 py-1.5 rounded-xl border border-rose-500/30 transition flex items-center gap-1.5 font-medium">
+                            <a id="youtubeExternalLink" href="https://www.youtube.com/" target="_blank" class="text-xs text-rose-300 hover:text-white bg-rose-500/20 hover:bg-rose-500/40 px-3 py-1.5 rounded-xl border border-rose-500/30 transition flex items-center gap-1.5 font-medium">
                                 <i class="fa-brands fa-youtube text-red-400"></i> Abrir en YouTube <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                             </a>
                         </div>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-2" id="cdmDisplayTitle">UN ENCUENTRO CONTIGO</h2>
-                        <p class="text-base text-gray-300 font-medium mt-1" id="cdmDisplayArtist">Oasis Ministry</p>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-2" id="cdmDisplayTitle">AGRADECIDO ESTOY</h2>
+                        <p class="text-base text-gray-300 font-medium mt-1" id="cdmDisplayArtist">Elevation Worship</p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4 border-t border-white/10 pt-6 text-sm">
@@ -361,13 +363,13 @@
             <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-gray-200">Link de Multitracks Ensayo:</span>
                 <a id="multitracksLinkDisplay" href="#" target="_blank" rel="noopener noreferrer" class="text-coralLight hover:text-white underline break-all transition">
-                    https://mega.nz/folder/I2QDiY7J#0IOJmRwInKA3G4r3Mk7HYA
+                    https://mega.nz/folder/ciBHBRGj#yyDBJZrfs2wm69KkGdz0HQ
                 </a>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-gray-200">Link Drive Letras:</span>
                 <a id="letrasLinkDisplay" href="#" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-white underline break-all transition">
-                    https://drive.google.com/drive/folders/1QyQOEzWmVDxZlGJpVvHvF6n-b1CYjxYx
+                    https://drive.google.com/drive/folders/1QyQOEzWmVDxZlGJpVvHvF6n-b1CYjxYx?usp=sharing
                 </a>
             </div>
             <div class="flex items-center gap-3 flex-wrap pt-1 border-t border-white/5">
@@ -533,27 +535,27 @@
                 <div class="bg-[#0e1118] p-5 rounded-3xl border border-white/10 grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
                         <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Mes / Período del Plan</label>
-                        <input type="text" id="monthInput" value="Noviembre 2026" class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
+                        <input type="text" id="monthInput" value="Diciembre 2026" class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Canción del Mes (CDM)</label>
-                        <input type="text" id="cdmTitleInput" value="UN ENCUENTRO CONTIGO" class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
+                        <input type="text" id="cdmTitleInput" value="AGRADECIDO ESTOY" class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Artista CDM</label>
-                        <input type="text" id="cdmArtistInput" value="Oasis Ministry" class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
+                        <input type="text" id="cdmArtistInput" value="Elevation Worship" class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-coralLight uppercase tracking-wider mb-2">URL de YouTube (CDM)</label>
-                        <input type="text" id="cdmYoutubeInput" value="https://www.youtube.com/watch?v=FWbT3w7agHc" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
+                        <input type="text" id="cdmYoutubeInput" value="https://www.youtube.com/watch?v=4BrUReM5O4w" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-coralLight uppercase tracking-wider mb-2">URL Multitracks Ensayo</label>
-                        <input type="text" id="multitracksUrlInput" value="https://mega.nz/" placeholder="https://mega.nz/..." class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
+                        <input type="text" id="multitracksUrlInput" value="https://mega.nz/folder/ciBHBRGj#yyDBJZrfs2wm69KkGdz0HQ" placeholder="https://mega.nz/..." class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-cyan-300 uppercase tracking-wider mb-2">URL Letras (Google Drive PDF)</label>
-                        <input type="text" id="letrasUrlInput" value="https://drive.google.com/" placeholder="https://drive.google.com/..." class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
+                        <input type="text" id="letrasUrlInput" value="https://drive.google.com/drive/folders/1QyQOEzWmVDxZlGJpVvHvF6n-b1CYjxYx?usp=sharing" placeholder="https://drive.google.com/..." class="w-full bg-[#151922] border border-white/10 text-sm rounded-2xl p-3.5 text-white focus:border-coralGlow focus:outline-none">
                     </div>
                 </div>
 
@@ -644,12 +646,12 @@
         ];
 
         const initialData = {
-            monthTitle: "Noviembre 2026",
-            cdmTitle: "UN ENCUENTRO CONTIGO",
-            cdmArtist: "Oasis Ministry",
-            cdmYoutubeUrl: "https://www.youtube.com/watch?v=FWbT3w7agHc",
-            multitracksUrl: "https://mega.nz/",
-            letrasUrl: "https://drive.google.com/",
+            monthTitle: "Diciembre 2026",
+            cdmTitle: "AGRADECIDO ESTOY",
+            cdmArtist: "Elevation Worship",
+            cdmYoutubeUrl: "https://www.youtube.com/watch?v=4BrUReM5O4w",
+            multitracksUrl: "https://mega.nz/folder/ciBHBRGj#yyDBJZrfs2wm69KkGdz0HQ",
+            letrasUrl: "https://drive.google.com/drive/folders/1QyQOEzWmVDxZlGJpVvHvF6n-b1CYjxYx?usp=sharing",
             colorPalette: {
                 dressNote: "Si tienes una prenda de color similar, puedes usarla. Recuerda mantener un estilo adecuado para el servicio.",
                 dates: JSON.parse(JSON.stringify(DEFAULT_PALETTE_DATES))
@@ -918,7 +920,7 @@
 
         window.playVideoInPage = function() {
             const data = window.currentWorshipData || initialData;
-            const ytUrl = data.cdmYoutubeUrl || "https://www.youtube.com/watch?v=FWbT3w7agHc";
+            const ytUrl = data.cdmYoutubeUrl || "https://www.youtube.com/";
             const videoId = extractYouTubeId(ytUrl);
 
             const overlay = document.getElementById('videoThumbnailOverlay');
@@ -1308,7 +1310,7 @@
                 ltLinkEl.textContent = ltUrl;
             }
 
-            const ytUrl = data.cdmYoutubeUrl || "https://www.youtube.com/watch?v=FWbT3w7agHc";
+            const ytUrl = data.cdmYoutubeUrl || "https://www.youtube.com/";
             const videoId = extractYouTubeId(ytUrl);
 
             const thumbnailImg = document.getElementById('youtubeThumbnail');
@@ -1435,12 +1437,12 @@
 
                 const safeChartUrl = sanitizeExternalUrl(plan.chartsUrl);
                 const chartButtonHtml = safeChartUrl
-                    ? `<a href="${safeChartUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl glow-coral-pill charts-glow text-rose-100 hover:text-white text-xs sm:text-sm font-bold transition shadow-md whitespace-nowrap">
+                    ? `<a href="${safeChartUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl glow-coral-pill charts-glow text-rose-100 hover:text-white text-xs sm:text-sm font-bold whitespace-nowrap">
                         <span>Charts</span>
-                       </a>`
+                    </a>`
                     : `<span class="inline-flex items-center justify-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl bg-white/5 border border-white/10 text-gray-500 text-xs sm:text-sm font-semibold cursor-not-allowed whitespace-nowrap" title="Sin enlace de Charts asignado">
                         Charts
-                       </span>`;
+                    </span>`;
 
                 card.innerHTML = `
                     <div>
@@ -1570,7 +1572,7 @@
             document.getElementById('monthInput').value = window.currentWorshipData.monthTitle || initialData.monthTitle;
             document.getElementById('cdmTitleInput').value = window.currentWorshipData.cdmTitle || initialData.cdmTitle;
             document.getElementById('cdmArtistInput').value = window.currentWorshipData.cdmArtist || initialData.cdmArtist;
-            document.getElementById('cdmYoutubeInput').value = window.currentWorshipData.cdmYoutubeUrl || "https://www.youtube.com/watch?v=FWbT3w7agHc";
+            document.getElementById('cdmYoutubeInput').value = window.currentWorshipData.cdmYoutubeUrl || "https://www.youtube.com/";
             document.getElementById('multitracksUrlInput').value = window.currentWorshipData.multitracksUrl || "https://mega.nz/";
             document.getElementById('letrasUrlInput').value = window.currentWorshipData.letrasUrl || "https://drive.google.com/";
             document.getElementById('paletteDressNoteInput').value = normalizedPalette.dressNote;
@@ -1810,10 +1812,10 @@
             }));
 
             const newMonthData = {
-                monthTitle: document.getElementById('monthInput').value || "Noviembre 2026",
-                cdmTitle: document.getElementById('cdmTitleInput').value || "UN ENCUENTRO CONTIGO",
-                cdmArtist: document.getElementById('cdmArtistInput').value || "Oasis Ministry",
-                cdmYoutubeUrl: document.getElementById('cdmYoutubeInput').value || "https://www.youtube.com/watch?v=FWbT3w7agHc",
+                monthTitle: document.getElementById('monthInput').value || "Diciembre 2026",
+                cdmTitle: document.getElementById('cdmTitleInput').value || "AGRADECIDO ESTOY",
+                cdmArtist: document.getElementById('cdmArtistInput').value || "Elevation Worship",
+                cdmYoutubeUrl: document.getElementById('cdmYoutubeInput').value || "https://www.youtube.com/",
                 multitracksUrl: document.getElementById('multitracksUrlInput').value || "https://mega.nz/",
                 letrasUrl: document.getElementById('letrasUrlInput').value || "https://drive.google.com/",
                 colorPalette: {
@@ -1830,7 +1832,7 @@
         }
 
         window.resetDefaultPlans = function() {
-            if (confirm("¿Deseas restablecer el plan a la versión inicial de Noviembre 2026?")) {
+            if (confirm("¿Deseas restablecer el plan a la versión inicial de Diciembre 2026?")) {
                 saveWorshipData(JSON.parse(JSON.stringify(initialData)));
                 window.populateMemberDropdown();
                 window.renderMainView();
