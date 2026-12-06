@@ -35,20 +35,34 @@
         window.fbRef = ref;
         window.fbSet = set;
         window.fbOnValue = onValue;
+        window.fbSyncStatus = "connecting";
 
-        const dataRef = ref(db, 'mana_worship_plan_v10');
-        onValue(dataRef, (snapshot) => {
-            const serverData = snapshot.val();
-            if (serverData) {
-                window.currentWorshipData = serverData;
-                if (typeof window.populateMemberDropdown === 'function') {
-                    window.populateMemberDropdown();
-                    window.renderMainView();
+        const dataRef = ref(db, "mana_worship_plan_v10");
+        onValue(
+            dataRef,
+            (snapshot) => {
+                const serverData = snapshot.val();
+                if (serverData) {
+                    window.fbSyncStatus = "synced";
+                    window.currentWorshipData = serverData;
+                    if (typeof window.populateMemberDropdown === "function") {
+                        window.populateMemberDropdown();
+                    }
+                    if (typeof window.renderMainView === "function") {
+                        window.renderMainView();
+                    }
+                } else {
+                    window.fbSyncStatus = "empty_seeded";
+                    set(dataRef, window.initialData).catch((err) => {
+                        console.error("Error al inicializar nodo en Firebase:", err);
+                    });
                 }
-            } else {
-                set(dataRef, window.initialData);
+            },
+            (error) => {
+                window.fbSyncStatus = "error";
+                console.error("Error de lectura en Firebase onValue:", error);
             }
-        });
+        );
     </script>
 
     <!-- YouTube IFrame API Script -->
@@ -79,7 +93,7 @@
             background-color: #0e1118;
             color: #f1f5f9;
             font-family: 'Inter', sans-serif;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 20% 10%, rgba(255, 92, 66, 0.08) 0%, transparent 40%),
                 radial-gradient(circle at 80% 90%, rgba(6, 182, 212, 0.06) 0%, transparent 40%),
                 linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
@@ -315,7 +329,7 @@
                     <div id="videoContainerWrapper" class="w-full aspect-video rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black relative">
                         <!-- Vista Previa de la Miniatura con Botón Play -->
                         <div id="videoThumbnailOverlay" onclick="playVideoInPage()" class="absolute inset-0 cursor-pointer group flex items-center justify-center z-20">
-                            <img id="youtubeThumbnail" src="" alt="Canción del Mes" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-90">
+                            <img id="youtubeThumbnail" src="" alt="Canción del Mes" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-90" onerror="if (!this.dataset.fallbackApplied) { this.dataset.fallbackApplied = '1'; const m = this.src.match(/\/vi\/([^/]+)\//); if (m) this.src = `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg`; }">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-center justify-center">
                                 <div class="w-16 h-16 rounded-full bg-red-600 group-hover:bg-red-500 text-white flex items-center justify-center shadow-2xl transition transform group-hover:scale-110">
                                     <i class="fa-solid fa-play text-2xl ml-1"></i>
@@ -659,13 +673,13 @@
             plans: [
                 {
                     id: "plan-1",
-                    title: "JUEVES 5",
+                    title: "JUEVES 3",
                     subtitle: "NOCHES DEL ESPÍRITU SANTO",
                     vocals: [
-                        { singer: "Dannie", song: "Un encuentro contigo (CDM)" },
-                        { singer: "Dannie", song: "Aparto todo — Enoc Parra" },
-                        { singer: "Fabio", song: "Praise — Elevation" },
-                        { singer: "Fabio", song: "Grandes Cosas — PW" }
+                        { singer: "Fabio", song: "Agradecido Estoy (CDM)" },
+                        { singer: "Fabio", song: "Tumbas a Jardines - EW" },
+                        { singer: "Naomi", song: "La Bendición - EW" },
+                        { singer: "Naomi", song: "Así será - EW" }
                     ],
                     coros: ["Rocío", "Dina"],
                     band: [
@@ -674,17 +688,17 @@
                         { instrument: "Bass", icon: "🎸", musician: "Dannie" },
                         { instrument: "Acoustic Guitar", icon: "🎸", musician: "Fabio" }
                     ],
-                    talkback: "Kim",
+                    talkback: "Brandy",
                     multitracks: "Fabio",
                     chartsUrl: "",
-                    ofrendas: "Sing Out — Ron Kenoly"
+                    ofrendas: "La casa de Dios"
                 },
                 {
                     id: "plan-2",
-                    title: "FIN 7 Y 8",
+                    title: "FIN 5 Y 6",
                     subtitle: "CELEBRACIONES DE FE",
                     vocals: [
-                        { singer: "Flory", song: "Un encuentro contigo (CDM)" },
+                        { singer: "Flory", song: "Agradecido Estoy (CDM)" },
                         { singer: "Flory", song: "Nothing Else — CC" },
                         { singer: "Valentina", song: "A ti correré — CDC" },
                         { singer: "Valentina", song: "Admirable — CDC" }
@@ -696,17 +710,17 @@
                         { instrument: "Bass", icon: "🎸", musician: "Alejandro" },
                         { instrument: "Acoustic Guitar", icon: "🎸", musician: "Fabio" }
                     ],
-                    talkback: "Dannie",
-                    multitracks: "Fabio",
-                    chartsUrl: "",
-                    ofrendas: "Sing Out — Ron Kenoly"
+                    talkback: "Kim",
+                    multitracks: "TBD",
+                    chartsUrl: "https://drive.google.com/file/d/1TFoZyHdupuSAeObl6vq3aYxRdzvhW2pJ/view?usp=sharing",
+                    ofrendas: "La casa de Dios"
                 },
                 {
                     id: "plan-3",
-                    title: "JUEVES 12",
+                    title: "JUEVES 10",
                     subtitle: "NOCHES DEL ESPÍRITU SANTO",
                     vocals: [
-                        { singer: "Flory", song: "Un encuentro contigo (CDM)" },
+                        { singer: "Flory", song: "Agradecido Estoy (CDM)" },
                         { singer: "Flory", song: "Si tú estás conmigo — G12" },
                         { singer: "Fabio", song: "Only Wanna Sing — Hillsong" },
                         { singer: "Fabio", song: "Nada más — CC" }
@@ -726,10 +740,10 @@
                 },
                 {
                     id: "plan-4",
-                    title: "FIN 14 Y 15",
+                    title: "FIN 12 Y 13",
                     subtitle: "CELEBRACIONES DE FE",
                     vocals: [
-                        { singer: "Uriel", song: "Un encuentro contigo (CDM)" },
+                        { singer: "Uriel", song: "Agradecido Estoy (CDM)" },
                         { singer: "Uriel", song: "Agradecido Estoy — EW" },
                         { singer: "Pablo", song: "Es tu Gloria — Kenneth Rojas" },
                         { singer: "Naomy", song: "Somos Libres — EEYV" }
@@ -748,10 +762,10 @@
                 },
                 {
                     id: "plan-5",
-                    title: "JUEVES 19",
+                    title: "JUEVES 17",
                     subtitle: "NOCHES DEL ESPÍRITU SANTO",
                     vocals: [
-                        { singer: "Valentina", song: "Un encuentro contigo (CDM)" },
+                        { singer: "Valentina", song: "Agradecido Estoy (CDM)" },
                         { singer: "Valentina", song: "Estoy Convencido" },
                         { singer: "Alejandro", song: "Algo nuevo empezó — BY" },
                         { singer: "Fabio", song: "Libre soy — David Escarpeta" }
@@ -772,10 +786,10 @@
                 },
                 {
                     id: "plan-6",
-                    title: "FIN 21 Y 22",
+                    title: "FIN 19 Y 20",
                     subtitle: "CELEBRACIONES DE FE",
                     vocals: [
-                        { singer: "Flory", song: "Un encuentro contigo (CDM)" },
+                        { singer: "Flory", song: "Agradecido Estoy (CDM)" },
                         { singer: "Flory", song: "Ábrenos los cielos — CDC" },
                         { singer: "Uriel", song: "Ofrenda — MYD" },
                         { singer: "Valentina y Uriel", song: "Abba Padre — MSM" }
@@ -794,8 +808,8 @@
                 },
                 {
                     id: "plan-7",
-                    title: "JUEVES 26",
-                    subtitle: "THANKSGIVING / ESPECIAL",
+                    title: "JUEVES 24",
+                    subtitle: "NOCHES DEL ESPÍRITU SANTO",
                     vocals: [
                         { singer: "Flory", song: "Gracias a Dios libre soy — EW" },
                         { singer: "Valentina", song: "Agradecido Estoy — EW" },
@@ -818,10 +832,10 @@
                 },
                 {
                     id: "plan-8",
-                    title: "FIN 28 Y 29",
+                    title: "FIN 26 Y 27",
                     subtitle: "CELEBRACIONES DE FE",
                     vocals: [
-                        { singer: "Dannie", song: "Un encuentro contigo (CDM)" },
+                        { singer: "Dannie", song: "Agradecido Estoy (CDM)" },
                         { singer: "Dannie", song: "Primer Amor — Upperoom" },
                         { singer: "Fabio", song: "Heme aquí — CDC" },
                         { singer: "Fabio", song: "Only King Forever — EW" }
@@ -906,7 +920,7 @@
         }
 
         function extractYouTubeId(url) {
-            if (!url) return "FWbT3w7agHc";
+            if (!url) return "4BrUReM5O4w";
             let videoId = "";
             if (url.includes("youtu.be/")) {
                 videoId = url.split("youtu.be/")[1]?.split("?")[0];
@@ -915,7 +929,7 @@
             } else if (url.includes("embed/")) {
                 videoId = url.split("embed/")[1]?.split("?")[0];
             }
-            return videoId || "FWbT3w7agHc";
+            return videoId || "4BrUReM5O4w";
         }
 
         window.playVideoInPage = function() {
@@ -1316,7 +1330,10 @@
             const thumbnailImg = document.getElementById('youtubeThumbnail');
             const ytLinkBtn = document.getElementById('youtubeExternalLink');
 
-            if (thumbnailImg) thumbnailImg.src = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+            if (thumbnailImg) {
+                delete thumbnailImg.dataset.fallbackApplied;
+                thumbnailImg.src = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+            }
             if (ytLinkBtn) ytLinkBtn.href = ytUrl;
 
             const overlay = document.getElementById('videoThumbnailOverlay');
@@ -1660,7 +1677,7 @@
                 weekCard.innerHTML = `
                     <div class="flex items-center justify-between pb-4 border-b border-white/10">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mr-4">
-                            <input type="text" value="${plan.title || ''}" onchange="tempEditingPlans[${wIdx}].title = this.value" placeholder="Fecha (Ej: JUEVES 5)" class="bg-[#151922] border border-white/10 text-sm font-bold text-white rounded-2xl p-3 focus:outline-none">
+                            <input type="text" value="${plan.title || ''}" onchange="tempEditingPlans[${wIdx}].title = this.value" placeholder="Fecha (Ej: JUEVES 3)" class="bg-[#151922] border border-white/10 text-sm font-bold text-white rounded-2xl p-3 focus:outline-none">
                             <input type="text" value="${plan.subtitle || ''}" onchange="tempEditingPlans[${wIdx}].subtitle = this.value" placeholder="Tipo de Servicio" class="bg-[#151922] border border-white/10 text-xs text-coralLight rounded-2xl p-3 focus:outline-none font-medium">
                         </div>
                         <button onclick="removeWeekForm(${wIdx})" class="text-rose-400 hover:text-rose-300 p-2.5 text-base transition cursor-pointer" title="Eliminar semana completa">
