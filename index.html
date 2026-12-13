@@ -263,6 +263,26 @@
         @keyframes miniIn { from { opacity: 0; transform: translateY(12px) scale(.95); } to { opacity: 1; transform: none; } }
         @media (max-width: 640px) { #videoContainerWrapper.is-mini { width: 210px !important; right: 10px; bottom: 10px; } }
 
+        /* Modo administrador a pantalla completa en móvil */
+        @media (max-width: 640px) {
+            #adminModal { padding: 0 !important; align-items: stretch !important; overflow: hidden !important; }
+            #adminModal .glass-modal { max-width: none !important; width: 100% !important; height: 100dvh; max-height: none !important; margin: 0 !important; border-radius: 0 !important; border: 0 !important; }
+            #adminModal .admin-head { padding: 10px 12px !important; gap: 8px; }
+            #adminModal .admin-head h3 { font-size: 15px; line-height: 1.25; }
+            #adminModal .admin-head p { font-size: 11px; }
+            #adminModal .admin-body { padding: 10px !important; overflow-x: hidden !important; }
+            #adminModal .admin-body > * + * { margin-top: 14px !important; }
+            #adminModal .admin-body .rounded-3xl { border-radius: 14px !important; padding: 12px !important; }
+            #adminModal .admin-body .rounded-2xl:not(input):not(button):not(select) { border-radius: 12px !important; }
+            #adminModal .admin-body [class*="p-4"] { padding: 10px !important; }
+            #adminModal .admin-body [class*="min-w-"] { min-width: 0 !important; }
+            #adminModal .admin-body input, #adminModal .admin-body select { min-width: 0; max-width: 100%; }
+            #adminModal .admin-body button { max-width: 100%; }
+            #adminModal .admin-foot { padding: 10px 12px !important; gap: 8px !important; }
+            #adminModal .admin-foot > div { width: 100%; gap: 8px !important; }
+            #adminModal .admin-foot > div > button { flex: 1 1 0; justify-content: center; padding-left: 8px; padding-right: 8px; }
+        }
+
         @media print {
             body {
                 background: white !important;
@@ -347,7 +367,10 @@
                 <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 1.25rem;">
                     Enter your pass:
                 </p>
-                <input type="password" id="adminPasswordInput" placeholder="Password" onkeydown="if(event.key==='Enter' && !event.isComposing){ event.preventDefault(); submitAuth(); }" class="w-full px-4 py-3 rounded-2xl border border-white/10 bg-[#0e1118] text-white text-sm focus:outline-none focus:ring-2 focus:ring-coralGlow mb-5">
+                <div class="relative mb-5">
+                    <input type="password" id="adminPasswordInput" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter' && !event.isComposing){ event.preventDefault(); submitAuth(); }" class="w-full pl-4 pr-12 py-3 rounded-2xl border border-white/10 bg-[#0e1118] text-white text-sm focus:outline-none focus:ring-2 focus:ring-coralGlow">
+                    <button type="button" id="togglePassBtn" aria-label="Mostrar contraseña" title="Mostrar/ocultar contraseña" onclick="(function(){var i=document.getElementById('adminPasswordInput'),b=document.getElementById('togglePassBtn'),s=i.type==='password';i.type=s?'text':'password';b.innerHTML='<i class=&quot;fa-solid '+(s?'fa-eye-slash':'fa-eye')+'&quot;></i>';i.focus();})()" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-xl text-gray-400 hover:text-white transition cursor-pointer"><i class="fa-solid fa-eye"></i></button>
+                </div>
                 <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
                     <button onclick="closeAuthModal()" class="px-4 py-2.5 rounded-2xl border border-white/10 text-gray-300 hover:bg-white/5 text-sm transition">Cancel</button>
                     <button onclick="submitAuth()" class="btn-coral text-sm">Enter</button>
@@ -588,7 +611,7 @@
     <div id="adminModal" class="fixed inset-0 bg-black/85 backdrop-blur-xl z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="glass-modal w-full max-w-4xl max-h-[90vh] flex flex-col my-auto border border-white/10">
             <!-- Modal Header -->
-            <div class="p-6 border-b border-white/10 flex items-center justify-between">
+            <div class="admin-head p-6 border-b border-white/10 flex items-center justify-between">
                 <div class="flex items-center gap-3.5">
                     <div class="w-10 h-10 rounded-2xl glow-coral-pill flex items-center justify-center text-coralLight">
                         <i class="fa-solid fa-sliders text-base"></i>
@@ -604,7 +627,7 @@
             </div>
 
             <!-- Modal Scrollable Content -->
-            <div class="p-8 overflow-y-auto space-y-8">
+            <div class="admin-body p-8 overflow-y-auto space-y-8">
                 <!-- General Month, CDM & Resource Links Settings -->
                 <div class="bg-[#0e1118] p-5 rounded-3xl border border-white/10 grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
@@ -657,7 +680,7 @@
 
                 <!-- Dynamic Weeks Section -->
                 <div>
-                    <div class="flex items-center justify-between mb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <h4 class="text-sm font-bold text-coralLight uppercase tracking-widest">Semanas / Servicios del Mes</h4>
                         <button onclick="addNewWeekForm()" class="px-4 py-2 glow-coral-pill text-white rounded-2xl text-xs font-semibold transition flex items-center gap-2 shadow-md cursor-pointer">
                             <i class="fa-solid fa-plus"></i> + Agregar Otro Servicio/Semana
@@ -672,7 +695,7 @@
             </div>
 
             <!-- Modal Footer -->
-            <div class="p-6 border-t border-white/10 bg-[#0e1118]/80 flex flex-wrap items-center justify-between gap-4">
+            <div class="admin-foot p-6 border-t border-white/10 bg-[#0e1118]/80 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
                     <button onclick="exportJSONBackup()" class="px-4 py-2.5 bg-[#151922] hover:bg-[#1c222e] text-gray-300 text-xs font-medium rounded-2xl border border-white/10 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                         <i class="fa-solid fa-download"></i> Respaldar JSON
@@ -1627,6 +1650,8 @@
 
         window.openAuthModal = function() {
             document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('adminPasswordInput').type = 'password';
+            var _tp = document.getElementById('togglePassBtn'); if (_tp) _tp.innerHTML = '<i class="fa-solid fa-eye"></i>';
             document.getElementById('authModal').classList.remove('hidden');
             setTimeout(() => {
                 document.getElementById('adminPasswordInput').focus();
