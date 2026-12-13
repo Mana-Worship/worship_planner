@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="is-loading">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,7 +16,7 @@
     <!-- Firebase SDK (Modular CDN) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCrYwbTAAOSwnCuPNn7uXbWjhDcU8UGDEI",
@@ -35,7 +35,13 @@
         window.fbRef = ref;
         window.fbSet = set;
         window.fbOnValue = onValue;
+        window.fbGet = get;
         window.fbSyncStatus = "connecting";
+        window.dataReady = false;
+        window.markDataReady = function () {
+            window.dataReady = true;
+            document.documentElement.classList.remove("is-loading");
+        };
 
         const dataRef = ref(db, "mana_worship_plan_v10");
         onValue(
@@ -45,6 +51,7 @@
                 if (serverData) {
                     window.fbSyncStatus = "synced";
                     window.currentWorshipData = serverData;
+                    window.markDataReady();
                     if (typeof window.populateMemberDropdown === "function") {
                         window.populateMemberDropdown();
                     }
@@ -53,6 +60,7 @@
                     }
                 } else {
                     window.fbSyncStatus = "empty_seeded";
+                    window.markDataReady();
                     set(dataRef, window.initialData).catch((err) => {
                         console.error("Error al inicializar nodo en Firebase:", err);
                     });
@@ -60,6 +68,8 @@
             },
             (error) => {
                 window.fbSyncStatus = "error";
+                window.markDataReady();
+                if (typeof window.renderMainView === "function") window.renderMainView();
                 console.error("Error de lectura en Firebase onValue:", error);
             }
         );
@@ -210,6 +220,49 @@
             box-shadow: 0 0 36px rgba(255, 92, 66, 0.78), inset 0 0 12px rgba(255, 123, 99, 0.35);
         }
 
+        /* Precarga mientras llegan los datos de Firebase */
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .is-loading #videoContainerWrapper,
+        .is-loading #plansGrid::before, .is-loading #plansGrid::after {
+            background: linear-gradient(100deg, #151922 30%, #232a3a 50%, #151922 70%);
+            background-size: 200% 100%; animation: shimmer 1.4s linear infinite;
+        }
+        .is-loading #youtubeThumbnail, .is-loading #videoThumbnailOverlay > div { opacity: 0 !important; }
+        .is-loading #videoThumbnailOverlay { pointer-events: none; }
+        .is-loading #cdmDisplayTitle, .is-loading #cdmDisplayArtist, .is-loading #monthSubHeader,
+        .is-loading #totalServicesCount, .is-loading #totalMembersCount,
+        .is-loading #multitracksLinkDisplay, .is-loading #letrasLinkDisplay, .is-loading #youtubeExternalLink {
+            color: transparent !important; border-radius: 6px; pointer-events: none;
+            background: linear-gradient(100deg, #151922 30%, #232a3a 50%, #151922 70%);
+            background-size: 200% 100%; animation: shimmer 1.4s linear infinite;
+        }
+        .is-loading #youtubeExternalLink i { opacity: 0; }
+        .is-loading #plansGrid::before, .is-loading #plansGrid::after { content: ""; height: 320px; border-radius: 24px; border: 1px solid rgba(255,255,255,.1); }
+
+        /* Mini reproductor flotante */
+        .video-mini .glass-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+        .mini-bar { display: none; }
+        #videoContainerWrapper.is-mini {
+            position: fixed !important; width: 300px !important; max-width: calc(100vw - 16px);
+            right: 16px; bottom: 16px; z-index: 60; border-radius: 14px !important;
+            box-shadow: 0 14px 40px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.18);
+            animation: miniIn .25s ease-out;
+        }
+        #videoContainerWrapper.is-mini .mini-bar {
+            display: flex; position: absolute; top: 0; left: 0; right: 0; height: 26px; z-index: 30;
+            align-items: center; justify-content: space-between; padding: 0 6px 0 10px;
+            background: linear-gradient(to bottom, rgba(0,0,0,.85), rgba(0,0,0,.45));
+            cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+        }
+        #videoContainerWrapper.is-mini.dragging .mini-bar { cursor: grabbing; }
+        #videoContainerWrapper.is-mini.dragging #youtubePlayerElement { pointer-events: none; }
+        .mini-grip { font-size: 10px; color: #cbd5e1; letter-spacing: .04em; display: flex; gap: 6px; align-items: center; }
+        .mini-bar button { width: 22px; height: 22px; border-radius: 6px; color: #fff; background: rgba(255,255,255,.12); font-size: 12px; }
+        .mini-bar button:hover { background: rgba(244,63,94,.8); }
+        #videoContainerWrapper.is-mini #youtubePlayerElement { padding-top: 26px; }
+        @keyframes miniIn { from { opacity: 0; transform: translateY(12px) scale(.95); } to { opacity: 1; transform: none; } }
+        @media (max-width: 640px) { #videoContainerWrapper.is-mini { width: 210px !important; right: 10px; bottom: 10px; } }
+
         @media print {
             body {
                 background: white !important;
@@ -280,10 +333,6 @@
                         <i class="fa-solid fa-lock text-coralLight"></i> <span class="hidden sm:inline">Admin Access</span><span class="sm:hidden">+ Plan</span>
                     </button>
 
-                    <!-- Print Button -->
-                    <button onclick="window.print()" class="px-4 py-2.5 btn-coral text-sm font-semibold rounded-2xl transition flex items-center gap-2">
-                        <i class="fa-solid fa-print"></i> <span class="hidden sm:inline">Imprimir</span>
-                    </button>
                 </div>
             </div>
         </div>
@@ -326,7 +375,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
                 <!-- Columna Izquierda: Reproductor In-Page con YouTube API -->
                 <div class="lg:col-span-6 w-full">
-                    <div id="videoContainerWrapper" class="w-full aspect-video rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black relative">
+                    <div id="videoSlot" class="w-full aspect-video"><div id="videoContainerWrapper" class="w-full aspect-video rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black relative">
                         <!-- Vista Previa de la Miniatura con Botón Play -->
                         <div id="videoThumbnailOverlay" onclick="playVideoInPage()" class="absolute inset-0 cursor-pointer group flex items-center justify-center z-20">
                             <img id="youtubeThumbnail" src="" alt="Canción del Mes" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-90" onerror="if (!this.dataset.fallbackApplied) { this.dataset.fallbackApplied = '1'; const m = this.src.match(/\/vi\/([^/]+)\//); if (m) this.src = `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg`; }">
@@ -342,7 +391,12 @@
                         </div>
                         <!-- Contenedor donde se montará el reproductor oficial de YouTube -->
                         <div id="youtubePlayerElement" class="w-full h-full"></div>
-                    </div>
+                        <!-- Barra del mini reproductor: arrastrar y cerrar -->
+                        <div id="miniBar" class="mini-bar">
+                            <span class="mini-grip"><i class="fa-solid fa-grip"></i> Arrastra</span>
+                            <button type="button" id="miniCloseBtn" aria-label="Cerrar mini reproductor" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div></div>
                 </div>
 
                 <!-- Columna Derecha: Información de la Canción y Estadísticas -->
@@ -374,19 +428,20 @@
 
         <!-- HELPER LINKS + PALETA DE COLORES -->
         <div class="mb-10 p-5 sm:px-8 rounded-3xl glass-card border border-white/10 flex flex-col gap-3 text-sm sm:text-base">
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-gray-200">Link de Multitracks Ensayo:</span>
-                <a id="multitracksLinkDisplay" href="#" target="_blank" rel="noopener noreferrer" class="text-coralLight hover:text-white underline break-all transition">
-                    https://mega.nz/folder/ciBHBRGj#yyDBJZrfs2wm69KkGdz0HQ
+            <div class="flex items-center gap-3 flex-wrap">
+                <span class="font-bold text-gray-200">Recursos:</span>
+                <a id="multitracksLinkDisplay" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl glow-coral-pill text-rose-100 hover:text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-sliders text-coralLight"></i>
+                    <span>Multitracks Ensayo</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[11px] opacity-80"></i>
+                </a>
+                <a id="letrasLinkDisplay" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl glow-coral-pill text-rose-100 hover:text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-file-lines text-coralLight"></i>
+                    <span>Letras (Drive)</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[11px] opacity-80"></i>
                 </a>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-gray-200">Link Drive Letras:</span>
-                <a id="letrasLinkDisplay" href="#" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-white underline break-all transition">
-                    https://drive.google.com/drive/folders/1QyQOEzWmVDxZlGJpVvHvF6n-b1CYjxYx?usp=sharing
-                </a>
-            </div>
-            <div class="flex items-center gap-3 flex-wrap pt-1 border-t border-white/5">
+            <div class="flex items-center gap-3 flex-wrap pt-3 border-t border-white/5">
                 <span class="font-bold text-gray-200">Guía Visual Mensual:</span>
                 <button type="button" onclick="openPaletteModal()" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl glow-coral-pill text-rose-100 hover:text-white text-xs sm:text-sm font-bold transition cursor-pointer">
                     <i class="fa-solid fa-palette text-coralLight"></i>
@@ -961,6 +1016,10 @@
                     events: {
                         'onReady': (event) => {
                             event.target.playVideo();
+                        },
+                        'onStateChange': (event) => {
+                            window.ytIsPlaying = (event.data === 1 || event.data === 3);
+                            if (window.updateMiniPlayer) window.updateMiniPlayer();
                         }
                     }
                 });
@@ -1309,6 +1368,11 @@
         }
 
         window.renderMainView = function() {
+            if (!window.dataReady) {
+                document.documentElement.classList.add('is-loading');
+                return;
+            }
+            document.documentElement.classList.remove('is-loading');
             const data = window.currentWorshipData || initialData;
             document.getElementById('monthSubHeader').textContent = `Planificador de Servicios • ${data.monthTitle || initialData.monthTitle}`;
             document.getElementById('cdmDisplayTitle').textContent = data.cdmTitle || initialData.cdmTitle;
@@ -1320,14 +1384,8 @@
             const mtLinkEl = document.getElementById('multitracksLinkDisplay');
             const ltLinkEl = document.getElementById('letrasLinkDisplay');
 
-            if (mtLinkEl) {
-                mtLinkEl.href = mtUrl;
-                mtLinkEl.textContent = mtUrl;
-            }
-            if (ltLinkEl) {
-                ltLinkEl.href = ltUrl;
-                ltLinkEl.textContent = ltUrl;
-            }
+            if (mtLinkEl) mtLinkEl.href = mtUrl;
+            if (ltLinkEl) ltLinkEl.href = ltUrl;
 
             const ytUrl = data.cdmYoutubeUrl || "https://www.youtube.com/";
             const videoId = extractYouTubeId(ytUrl);
@@ -1479,6 +1537,9 @@
                                     </h3>
                                 </div>
                             </div>
+                            <button type="button" onclick="openLineupModal('${String(plan.id || '').replace(/'/g, '')}')" class="inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl glow-coral-pill charts-glow text-rose-100 hover:text-white text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer transition">
+                                <i class="fa-solid fa-people-group text-coralLight"></i><span>Alineación</span>
+                            </button>
                         </div>
 
                         <div class="mb-6">
@@ -1532,7 +1593,7 @@
                         </div>
 
                         ${plan.ofrendas ? `
-                            <div class="flex items-center gap-2.5 text-amber-300/90 pt-1 px-1 font-medium">
+                            <div class="flex items-center gap-2.5 text-sky-400 pt-1 px-1 font-medium">
                                 <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
                                 <span><strong>OFRENDAS:</strong> ${plan.ofrendas}</span>
                             </div>
@@ -1608,11 +1669,45 @@
             document.getElementById('adminModal').classList.add('hidden');
         }
 
+        /* ================= FECHAS DEL PLANNER (mismo formato que el Assignment) ================= */
+        const MESES_ES = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, setiembre: 8, octubre: 9, noviembre: 10, diciembre: 11 };
+        const DIAS_ES = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'];
+        function isoFromDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+        function addDaysIso(s, n) { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return isoFromDate(d); }
+        window.inferPlanDate = function (plan) {
+            const month = String(document.getElementById('monthInput')?.value || window.currentWorshipData?.monthTitle || initialData.monthTitle || '');
+            const norm = month.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            const mName = Object.keys(MESES_ES).find(k => norm.includes(k));
+            const yMatch = norm.match(/\d{4}/);
+            const dMatch = String(plan?.title || '').match(/\d{1,2}/);
+            if (mName === undefined || !yMatch || !dMatch) return '';
+            const d = new Date(+yMatch[0], MESES_ES[mName], +dMatch[0], 12);
+            return d.getMonth() === MESES_ES[mName] ? isoFromDate(d) : '';
+        };
+        window.makePlanTitle = function (iso) {
+            const d = new Date(iso + 'T12:00:00'); if (isNaN(d)) return '';
+            const dow = d.getDay();
+            if (dow === 6) return `FIN ${d.getDate()} Y ${new Date(addDaysIso(iso, 1) + 'T12:00:00').getDate()}`;
+            if (dow === 0) return `FIN ${new Date(addDaysIso(iso, -1) + 'T12:00:00').getDate()} Y ${d.getDate()}`;
+            return `${DIAS_ES[dow]} ${d.getDate()}`;
+        };
+        window.setPlanDate = function (wIdx, value) {
+            const plan = tempEditingPlans[wIdx]; if (!plan) return;
+            plan.date = value || '';
+            if (value) plan.title = window.makePlanTitle(value);
+            renderWeeksBuilder();
+        };
+
         window.addNewWeekForm = function() {
             const newId = `plan-${Date.now()}`;
+            const lastDate = [...tempEditingPlans].reverse().map(p => p.date || window.inferPlanDate(p)).find(Boolean);
+            let newDate = '';
+            if (lastDate) newDate = addDaysIso(lastDate, 7);
+            else { const n = new Date(); n.setDate(n.getDate() + ((4 - n.getDay() + 7) % 7)); newDate = isoFromDate(n); }
             tempEditingPlans.push({
                 id: newId,
-                title: `JUEVES ${tempEditingPlans.length + 1}`,
+                date: newDate,
+                title: window.makePlanTitle(newDate),
                 subtitle: "NOCHES DEL ESPÍRITU SANTO",
                 vocals: [{ singer: "", song: "" }],
                 coros: [],
@@ -1645,6 +1740,7 @@
                 const coros = Array.isArray(plan.coros) ? plan.coros : [];
                 const band = Array.isArray(plan.band) ? plan.band : [];
 
+                if (!plan.date) { const inferred = window.inferPlanDate(plan); if (inferred) plan.date = inferred; }
                 const weekCard = document.createElement('div');
                 weekCard.className = "bg-[#0e1118] border border-white/10 rounded-3xl p-6 space-y-4 relative shadow-xl";
 
@@ -1682,7 +1778,7 @@
                 weekCard.innerHTML = `
                     <div class="flex items-center justify-between pb-4 border-b border-white/10">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mr-4">
-                            <input type="text" value="${plan.title || ''}" onchange="tempEditingPlans[${wIdx}].title = this.value" placeholder="Fecha (Ej: JUEVES 3)" class="bg-[#151922] border border-white/10 text-sm font-bold text-white rounded-2xl p-3 focus:outline-none">
+                            <div class="flex flex-col gap-1.5"><input type="date" value="${plan.date || ''}" onchange="setPlanDate(${wIdx}, this.value)" class="bg-[#151922] border border-white/10 text-sm font-bold text-white rounded-2xl p-3 focus:outline-none" style="color-scheme:dark"><span class="text-[11px] text-gray-500">Se mostrará como: <b class="text-coralLight">${plan.title || '—'}</b></span></div>
                             <input type="text" value="${plan.subtitle || ''}" onchange="tempEditingPlans[${wIdx}].subtitle = this.value" placeholder="Tipo de Servicio" class="bg-[#151922] border border-white/10 text-xs text-coralLight rounded-2xl p-3 focus:outline-none font-medium">
                         </div>
                         <button onclick="removeWeekForm(${wIdx})" class="text-rose-400 hover:text-rose-300 p-2.5 text-base transition cursor-pointer" title="Eliminar semana completa">
@@ -1872,6 +1968,224 @@
 
         window.populateMemberDropdown();
         window.renderMainView();
+        // Respaldo: si Firebase no responde en 8 s, usa los datos locales para no quedarse cargando
+        setTimeout(function () {
+            if (!window.dataReady) {
+                window.markDataReady();
+                window.populateMemberDropdown();
+                window.renderMainView();
+            }
+        }, 8000);
     </script>
+
+
+    <script>
+    // Mini reproductor flotante: al hacer scroll fuera del video se encoge a una esquina; se puede arrastrar y cerrar
+    (function () {
+        var slot = document.getElementById('videoSlot');
+        var wrap = document.getElementById('videoContainerWrapper');
+        var bar = document.getElementById('miniBar');
+        var closeBtn = document.getElementById('miniCloseBtn');
+        if (!slot || !wrap || !bar) return;
+        var slotVisible = true, dismissed = false, isMini = false;
+
+        function setMini(on) {
+            if (on === isMini) return;
+            isMini = on;
+            wrap.classList.toggle('is-mini', on);
+            document.documentElement.classList.toggle('video-mini', on);
+            if (!on) { wrap.style.left = wrap.style.top = wrap.style.right = wrap.style.bottom = ''; }
+            else if (wrap.dataset.moved) { clamp(); }
+        }
+        window.updateMiniPlayer = function () {
+            if (slotVisible) { dismissed = false; setMini(false); return; }
+            setMini(!dismissed && (window.ytIsPlaying || isMini));
+        };
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (es) {
+                slotVisible = es[0].isIntersecting;
+                window.updateMiniPlayer();
+            }, { threshold: 0.05 }).observe(slot);
+        }
+        closeBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dismissed = true;
+            try { if (typeof ytPlayer !== 'undefined' && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (_) {}
+            setMini(false);
+        });
+        // Arrastrar
+        var sx, sy, ox, oy, drag = false;
+        function clamp() {
+            var r = wrap.getBoundingClientRect();
+            var x = Math.min(Math.max(0, r.left), window.innerWidth - r.width);
+            var y = Math.min(Math.max(0, r.top), window.innerHeight - r.height);
+            wrap.style.left = x + 'px'; wrap.style.top = y + 'px';
+            wrap.style.right = 'auto'; wrap.style.bottom = 'auto';
+        }
+        bar.addEventListener('pointerdown', function (e) {
+            if (e.target.closest('button')) return;
+            var r = wrap.getBoundingClientRect();
+            drag = true; sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+            wrap.classList.add('dragging');
+            try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+            e.preventDefault();
+        });
+        bar.addEventListener('pointermove', function (e) {
+            if (!drag) return;
+            var r = wrap.getBoundingClientRect();
+            var x = Math.min(Math.max(0, ox + e.clientX - sx), window.innerWidth - r.width);
+            var y = Math.min(Math.max(0, oy + e.clientY - sy), window.innerHeight - r.height);
+            wrap.style.left = x + 'px'; wrap.style.top = y + 'px';
+            wrap.style.right = 'auto'; wrap.style.bottom = 'auto';
+            wrap.dataset.moved = '1';
+        });
+        function end() { drag = false; wrap.classList.remove('dragging'); }
+        bar.addEventListener('pointerup', end);
+        bar.addEventListener('pointercancel', end);
+        window.addEventListener('resize', function () { if (isMini && wrap.dataset.moved) clamp(); });
+    })();
+    </script>
+
+    <!-- VENTANA FLOTANTE: ALINEACIÓN (leída del Maná Assignment Team) -->
+    <div id="lineupModal" class="fixed inset-0 bg-black/85 backdrop-blur-xl z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto" onclick="if(event.target===this) closeLineupModal()">
+        <div class="glass-modal w-full max-w-3xl max-h-[92vh] flex flex-col my-auto border border-coralGlow/35 overflow-hidden">
+            <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between bg-[#121620]/90">
+                <div>
+                    <div id="lineupModalSub" class="text-xs font-extrabold tracking-widest uppercase text-rose-400 mb-1"></div>
+                    <h3 class="text-lg sm:text-2xl font-extrabold text-white tracking-wide uppercase">
+                        Alineación: <span id="lineupModalTitle" class="text-coralLight"></span>
+                    </h3>
+                    <div id="lineupModalDate" class="text-xs sm:text-sm text-gray-400 mt-1 capitalize"></div>
+                </div>
+                <button type="button" onclick="closeLineupModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center transition cursor-pointer" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="lineupModalBody" class="p-5 sm:p-7 overflow-y-auto space-y-5"></div>
+            <div class="px-6 py-4 border-t border-white/10 bg-[#121620]/90 flex justify-end">
+                <button type="button" onclick="closeLineupModal()" class="px-5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 hover:text-white text-sm font-semibold transition cursor-pointer">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .lu-stage { position: relative; aspect-ratio: 16 / 10; container-type: inline-size; border-radius: 24px; overflow: hidden;
+            background: radial-gradient(130% 95% at 50% -5%, #232a3a 0%, #151a25 58%, #0e1118 100%);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 20px 40px -28px rgba(0,0,0,.9); }
+        .lu-stage::after { content: "CONGREGACIÓN"; position: absolute; left: 0; right: 0; bottom: 1.8cqw; text-align: center; font: 700 max(8px, 1.3cqw)/1 'Inter', sans-serif; letter-spacing: .55em; color: rgba(255,255,255,.35); }
+        .lu-node { position: absolute; width: 0; height: 0; }
+        .lu-spr, .lu-acc { position: absolute; display: block; max-width: none !important; max-height: none !important; margin: 0; filter: drop-shadow(0 .7cqw .8cqw rgba(0,0,0,.55)); }
+        .lu-nlabel { position: absolute; left: 0; transform: translateX(-50%); white-space: nowrap; font-weight: 800; font-size: max(11px, 2.35cqw); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+        .lu-badges { position: absolute; left: 0; transform: translateX(-50%); display: flex; gap: .5cqw; }
+        .lu-bdg { font: 800 max(8px, 1.5cqw)/1 'Inter', sans-serif; letter-spacing: .06em; padding: .7cqw 1.2cqw; border-radius: 99px; color: #e9ddff; background: rgba(167,139,250,.22); border: 1px solid rgba(167,139,250,.55); }
+        .lu-bdg.multi { color: #c9f5da; background: rgba(91,208,138,.18); border-color: rgba(91,208,138,.5); }
+        .lu-card { background: #0e1118cc; border: 1px solid rgba(255,255,255,.1); border-radius: 22px; padding: 16px; }
+        .lu-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: #151922; border: 1px solid rgba(255,255,255,.07); margin-top: 8px; }
+        .lu-row img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+        .lu-row .who { min-width: 0; flex: 1; }
+        .lu-row .who b { display: block; color: #fff; font-size: 15px; }
+        .lu-row .who span.t { display: block; color: #9ca3af; font-size: 12px; }
+        .lu-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .lu-np { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
+        .lu-np.voz { color: #d9ccff; background: rgba(167,139,250,.16); border: 1px solid rgba(167,139,250,.5); }
+        .lu-np.mon { color: #bff0d3; background: rgba(91,208,138,.14); border: 1px solid rgba(91,208,138,.45); }
+        .lu-tag { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; color: #d9ccff; background: rgba(167,139,250,.16); border: 1px solid rgba(167,139,250,.5); }
+        .lu-empty { text-align: center; padding: 40px 16px; color: #9ca3af; }
+    </style>
+
+    <script>
+        /* ================= ALINEACIÓN: lee el Maná Assignment Team (mismo Firebase) ================= */
+        (function () {
+            const LU_PATH = 'mana_assignment_team_v1';
+            const T = {
+                drums:  { label: 'Drums',                  h: 19.4, w: 279, ph: 267, vox: false },
+                bass:   { label: 'Bass',                   h: 18,   w: 261, ph: 324, vox: true },
+                egtr:   { label: 'Electric Guitar',        h: 18,   w: 275, ph: 318, vox: true },
+                agtr:   { label: 'Electroacoustic Guitar', h: 18,   w: 280, ph: 321, vox: true },
+                keys:   { label: 'Piano',                  h: 7,    w: 441, ph: 195, vox: true },
+                violin: { label: 'Violin',                 h: 15,   w: 253, ph: 273, vox: false },
+                mic:    { label: 'Microphone',             h: 10.5, w: 103, ph: 262, vox: false }
+            };
+            const STH = 13.5, STW = STH * 209 / 433;
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const sprW = t => T[t].h * T[t].w / T[t].ph;
+            const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            const shiftIso = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); };
+
+            function toArr(v) { return Array.isArray(v) ? v : Object.keys(v || {}).map(k => v[k]); }
+
+            function findService(services, plan) {
+                const date = plan.date || (window.inferPlanDate ? window.inferPlanDate(plan) : '');
+                if (!date) return { date: '', svc: null };
+                let svc = services.find(s => s && s.date === date);
+                if (!svc) {
+                    const dow = new Date(date + 'T12:00:00').getDay();
+                    const alt = dow === 6 ? 1 : dow === 0 ? -1 : 0;
+                    if (alt) svc = services.find(s => s && s.group === 'wknd' && s.date === shiftIso(date, alt));
+                }
+                return { date, svc };
+            }
+
+            function nodeHtml(it) {
+                const t = T[it.type]; if (!t) return '';
+                const w = sprW(it.type), h = t.h, x = Math.min(.95, Math.max(.05, +it.x || .5)), y = Math.min(.86, Math.max(.1, +it.y || .5));
+                const A = x < .2 ? 1 : -1, hw = w / 2 * .9;
+                let acc = '';
+                if (it.vox && t.vox !== false) {
+                    const dx = A * (hw + STW / 2 - 1), dy = it.type === 'keys' ? 0 : h / 2 - STH / 2;
+                    acc = `<img class="lu-acc" alt="" src="assets/lineup/stand.png" style="left:${dx}cqw;top:${dy}cqw;width:${STW}cqw;height:${STH}cqw;transform:translate(-50%,-50%) scaleX(${A > 0 ? -1 : 1})">`;
+                }
+                const badges = (it.tb ? '<span class="lu-bdg">TALKBACK</span>' : '') + (it.multi ? '<span class="lu-bdg multi">MULTI</span>' : '');
+                return `<div class="lu-node" style="left:${x * 100}%;top:${y * 100}%">` + acc +
+                    `<img class="lu-spr" alt="${esc(t.label)}" src="assets/lineup/${it.type}.png" style="left:0;top:0;width:${w}cqw;height:${h}cqw;transform:translate(-50%,-50%) rotate(${+it.rot || 0}deg)">` +
+                    `<div class="lu-nlabel" style="top:calc(${h / 2}cqw + .4cqw)">${esc(it.name || '')}</div>` +
+                    (badges ? `<div class="lu-badges" style="top:calc(${h / 2}cqw + 3.6cqw)">${badges}</div>` : '') + `</div>`;
+            }
+
+            function rowHtml(it) {
+                const t = T[it.type]; if (!t) return '';
+                const nums = (it.vc ? `<span class="lu-np voz">Canal${it.vl ? ': ' + esc(it.vl) : ''}</span>` : '') + (it.mo ? `<span class="lu-np mon">Monitor${it.mn ? ': ' + esc(it.mn) : ''}</span>` : '');
+                const tags = (it.vox && t.vox !== false ? '<span class="lu-tag">MIC</span>' : '') + (it.multi ? '<span class="lu-tag">MULTI</span>' : '') + (it.tb ? '<span class="lu-tag">TB</span>' : '');
+                return `<div class="lu-row"><img alt="" src="assets/lineup/${it.type}.png"><div class="who"><b>${esc(it.name || 'Sin nombre')}</b><span class="t">${esc(t.label)}</span>${nums ? `<div class="lu-tags">${nums}</div>` : ''}</div>${tags ? `<div class="lu-tags" style="margin:0">${tags}</div>` : ''}</div>`;
+            }
+
+            function renderLineup(svc) {
+                const items = toArr(svc.items).filter(i => i && T[i.type]);
+                if (!items.length) return '<div class="lu-empty"><i class="fa-solid fa-people-group text-3xl mb-3 block text-gray-600"></i>La alineación de esta fecha todavía no está lista.</div>';
+                const sorted = items.slice().sort((a, b) => (+a.x || 0) - (+b.x || 0));
+                const mics = items.filter(i => i.type === 'mic').length;
+                const multi = items.find(i => i.multi), tbs = items.filter(i => i.tb);
+                const who = i => esc(i.name || 'Sin nombre') + ' (' + T[i.type].label + ')';
+                return `<div class="lu-stage">${items.map(nodeHtml).join('')}</div>` +
+                    `<div class="lu-card"><div class="flex items-center justify-between"><span class="font-extrabold text-white text-base">Alineación</span><span class="text-xs text-gray-400 font-semibold">${items.length} ${items.length === 1 ? 'puesto' : 'puestos'} · Mics ${mics}/5</span></div>${sorted.map(rowHtml).join('')}` +
+                    `<div class="mt-4 pt-3 border-t border-white/10 text-sm text-gray-300 space-y-1"><div><b class="text-white">Multitrack:</b> ${multi ? who(multi) : 'sin asignar'}</div><div><b class="text-white">Talkback:</b> ${tbs.length ? tbs.map(who).join(', ') : 'sin asignar'}</div></div></div>`;
+            }
+
+            window.openLineupModal = function (planId) {
+                const plans = Array.isArray(window.currentWorshipData?.plans) ? window.currentWorshipData.plans : [];
+                const plan = plans.find(p => p && p.id === planId);
+                if (!plan) return;
+                const body = document.getElementById('lineupModalBody');
+                document.getElementById('lineupModalSub').textContent = plan.subtitle || '';
+                document.getElementById('lineupModalTitle').textContent = plan.title || '';
+                const dateIso = plan.date || (window.inferPlanDate ? window.inferPlanDate(plan) : '');
+                document.getElementById('lineupModalDate').textContent = dateIso ? new Date(dateIso + 'T12:00:00').toLocaleDateString('es-CR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+                body.innerHTML = '<div class="lu-empty"><i class="fa-solid fa-circle-notch fa-spin text-2xl mb-3 block"></i>Cargando alineación…</div>';
+                document.getElementById('lineupModal').classList.remove('hidden');
+                if (!(window.fbDb && window.fbRef && window.fbGet)) { body.innerHTML = '<div class="lu-empty">No se pudo conectar con la alineación. Recarga la página.</div>'; return; }
+                window.fbGet(window.fbRef(window.fbDb, LU_PATH)).then(snap => {
+                    const val = snap.val();
+                    const services = toArr(val && val.services);
+                    const found = findService(services, plan);
+                    if (!found.date) body.innerHTML = '<div class="lu-empty">Este servicio no tiene fecha. Asígnala en Admin Access para ver su alineación.</div>';
+                    else if (!found.svc) body.innerHTML = '<div class="lu-empty"><i class="fa-solid fa-people-group text-3xl mb-3 block text-gray-600"></i>Aún no hay alineación para esta fecha.</div>';
+                    else body.innerHTML = renderLineup(found.svc);
+                }).catch(() => { body.innerHTML = '<div class="lu-empty">No se pudo cargar la alineación. Intenta de nuevo.</div>'; });
+            };
+            window.closeLineupModal = function () { document.getElementById('lineupModal').classList.add('hidden'); };
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') window.closeLineupModal(); });
+        })();
+    </script>
+
 </body>
 </html>
