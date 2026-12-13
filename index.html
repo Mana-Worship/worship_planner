@@ -2088,9 +2088,9 @@
     </script>
 
     <!-- VENTANA FLOTANTE: ALINEACIÓN (leída del Maná Assignment Team) -->
-    <div id="lineupModal" class="fixed inset-0 bg-black/85 backdrop-blur-xl z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto" onclick="if(event.target===this) closeLineupModal()">
+    <div id="lineupModal" class="fixed inset-0 bg-black/85 backdrop-blur-xl z-50 hidden flex items-center justify-center p-0 sm:p-6 overflow-y-auto" onclick="if(event.target===this) closeLineupModal()">
         <div class="glass-modal w-full max-w-3xl max-h-[92vh] flex flex-col my-auto border border-coralGlow/35 overflow-hidden">
-            <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between bg-[#121620]/90">
+            <div class="lu-head px-6 py-5 border-b border-white/10 flex items-center justify-between bg-[#121620]/90">
                 <div>
                     <div id="lineupModalSub" class="text-xs font-extrabold tracking-widest uppercase text-rose-400 mb-1"></div>
                     <h3 class="text-lg sm:text-2xl font-extrabold text-white tracking-wide uppercase">
@@ -2102,8 +2102,8 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <div id="lineupModalBody" class="p-5 sm:p-7 overflow-y-auto space-y-5"></div>
-            <div class="px-6 py-4 border-t border-white/10 bg-[#121620]/90 flex justify-end">
+            <div id="lineupModalBody" class="lu-body p-5 sm:p-7 overflow-y-auto space-y-5"></div>
+            <div class="lu-foot px-6 py-4 border-t border-white/10 bg-[#121620]/90 flex justify-end">
                 <button type="button" onclick="closeLineupModal()" class="px-5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 hover:text-white text-sm font-semibold transition cursor-pointer">Cerrar</button>
             </div>
         </div>
@@ -2132,6 +2132,22 @@
         .lu-np.voz { color: #d9ccff; background: rgba(167,139,250,.16); border: 1px solid rgba(167,139,250,.5); }
         .lu-np.mon { color: #bff0d3; background: rgba(91,208,138,.14); border: 1px solid rgba(91,208,138,.45); }
         .lu-tag { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; color: #d9ccff; background: rgba(167,139,250,.16); border: 1px solid rgba(167,139,250,.5); }
+        @media (max-width: 640px) {
+            #lineupModal { overflow: hidden !important; align-items: stretch !important; }
+            #lineupModal .glass-modal { max-width: none !important; width: 100% !important; height: 100dvh; max-height: none !important; margin: 0 !important; border-radius: 0 !important; border: 0 !important; }
+            #lineupModal .lu-head { padding: 7px 10px !important; }
+            #lineupModal #lineupModalSub { font-size: 9px; margin-bottom: 1px; letter-spacing: .12em; }
+            #lineupModal .lu-head h3 { font-size: 14px; line-height: 1.15; }
+            #lineupModal #lineupModalDate { font-size: 10px; margin-top: 1px; }
+            #lineupModal .lu-head button { width: 30px; height: 30px; }
+            #lineupModal .lu-body { padding: 6px !important; }
+            #lineupModal .lu-body > * + * { margin-top: 8px !important; }
+            #lineupModal .lu-stage { border-radius: 12px; }
+            #lineupModal .lu-card { padding: 8px; border-radius: 12px; }
+            #lineupModal .lu-row { padding: 7px 8px; gap: 10px; border-radius: 12px; margin-top: 6px; }
+            #lineupModal .lu-foot { padding: 6px 10px !important; }
+            #lineupModal .lu-foot button { padding: 7px 18px; font-size: 13px; }
+        }
         .lu-empty { text-align: center; padding: 40px 16px; color: #9ca3af; }
     </style>
 
