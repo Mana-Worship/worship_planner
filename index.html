@@ -283,6 +283,21 @@
             #adminModal .admin-foot > div > button { flex: 1 1 0; justify-content: center; padding-left: 8px; padding-right: 8px; }
         }
 
+        /* Menos márgenes laterales en móvil */
+        @media (max-width: 640px) {
+            header > div.max-w-7xl { padding-left: 10px !important; padding-right: 10px !important; padding-top: 12px !important; padding-bottom: 12px !important; }
+            main.max-w-7xl { padding-left: 6px !important; padding-right: 6px !important; margin-top: 12px !important; }
+            main > .glass-card { padding: 12px !important; border-radius: 20px !important; }
+            main > .glass-card > .grid { gap: 14px !important; }
+            #plansGrid { gap: 12px !important; }
+            #plansGrid > .glass-card { padding: 14px 10px !important; border-radius: 20px !important; }
+            #plansGrid > .glass-card .mb-6 { margin-bottom: 14px !important; }
+            #plansGrid > .glass-card [class*="rounded-3xl"] { border-radius: 16px !important; }
+            #plansGrid > .glass-card [class*="p-4"] { padding: 10px 8px !important; }
+            #plansGrid > .glass-card [class*="px-3"], #plansGrid > .glass-card [class*="px-5"] { padding-left: 8px !important; padding-right: 8px !important; }
+            #plansGrid > .glass-card .px-3.py-3 { padding: 10px 8px !important; }
+        }
+
         @media print {
             body {
                 background: white !important;
